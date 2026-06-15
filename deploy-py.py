@@ -104,10 +104,10 @@ def update_secrets(
 def get_age_key(host_ip: str, host_port: int) -> str:
     keyscan_cmd = [
         "ssh-keyscan",
-        "-t",
-        "ed25519",
         "-p",
         str(host_port),
+        "-t",
+        "ed25519",
         host_ip,
     ]
     keyscan = subprocess.run(
