@@ -13,8 +13,7 @@ def mkCmd(cmd: str) -> list[str]:
 def get_build_host(host: str) -> str:
     if host == "duet3":
         return "oracle"
-    else:
-        return host
+    return host
 
 
 def clean() -> None:
