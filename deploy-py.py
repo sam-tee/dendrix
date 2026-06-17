@@ -161,7 +161,7 @@ def deploy(
         ssh_host,
     ]
     if build_remote:
-        cmd.append("--build-on-remote")
+        cmd.extend(["--build-on", "remote"])
 
     print(f"Running: {' '.join(cmd)}\n")
 
