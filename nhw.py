@@ -82,7 +82,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "mode",
+        nargs="?",
         type=str,
+        choices=["switch", "boot", "build", "clean"],
         help="Mode to run nh in",
         default="switch",
     )
