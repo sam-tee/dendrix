@@ -134,10 +134,21 @@ def get_age_key(host_ip: str, host_port: int) -> str:
     return keys[0]
 
 
+def clear_known_host_key(host_ip: str, host_port: int):
+    target = host_ip if host_port == 22 else f"[{host_ip}]:{host_port}"
+    subprocess.run(
+        ["ssh-keygen", "-R", target],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
 def deploy(
     flake_path: Path,
     flake_uri: str,
     ssh_host: str,
+    ssh_port: int,
     build_remote: bool,
 ):
     """
@@ -159,7 +170,11 @@ def deploy(
         "--copy-host-keys",
         "--target-host",
         ssh_host,
+        "--ssh-option",
+        "StrictHostKeyChecking=accept-new",
     ]
+    if ssh_port != 22:
+        cmd.extend(["--ssh-port", str(ssh_port)])
     if build_remote:
         cmd.extend(["--build-on", "remote"])
 
@@ -200,7 +215,7 @@ if __name__ == "__main__":
         "-T",
         type=str,
         help="Target SSH host in form <user>@<ip/hostname>",
-        required=True,
+        default="nixos@nixos",
     )
     parser.add_argument(
         "--port",
@@ -223,7 +238,10 @@ if __name__ == "__main__":
     except ValueError:
         parser.error("--target must be in the form <user>@<ip/hostname>")
 
+    clear_known_host_key(host_ip=target_host, host_port=args.port)
+
     age_key = get_age_key(host_ip=target_host, host_port=args.port)
+
     update_secrets(
         host_age_key=age_key,
         target_host=args.host,
@@ -234,5 +252,6 @@ if __name__ == "__main__":
         flake_path=args.flake,
         flake_uri=f"{args.flake}#{args.host}",
         ssh_host=args.target,
+        ssh_port=args.port,
         build_remote=args.remote,
     )
