@@ -78,6 +78,11 @@ def parse_flake(flake_url: Path | str):
     return get_hosts(hosts)
 
 
+def print_version():
+    cmd = mkCmd("nh --version")
+    subprocess.run(cmd, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -117,7 +122,16 @@ def main():
         const=True,
         help="Update provided input or all inputs",
     )
+    parser.add_argument(
+        "--version",
+        "-v",
+        action="store_true",
+        help="print version information",
+    )
     args = parser.parse_args()
+    if args.version:
+        print_version()
+        return
     if args.mode == "clean":
         clean()
         return
