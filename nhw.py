@@ -18,7 +18,7 @@ def get_build_host(host: str) -> str:
 
 def clean() -> None:
     cmd = mkCmd("nh clean all")
-    subprocess.run(cmd)
+    subprocess.run(cmd, check=True)
 
 
 def run(
@@ -48,7 +48,7 @@ def run(
         pass
     elif update is not None:
         cmd.extend(["-U", update])
-    subprocess.run(cmd, env=custom_env)
+    subprocess.run(cmd, env=custom_env, check=True)
 
 
 def get_hosts(hosts: dict) -> dict[str, str]:
@@ -73,6 +73,7 @@ def parse_flake(flake_url: Path | str):
         cmd,
         text=True,
         capture_output=True,
+        check=True,
     )
     hosts = json.loads(outputs.stdout)
     return get_hosts(hosts)
