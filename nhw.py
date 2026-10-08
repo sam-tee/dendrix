@@ -3,11 +3,27 @@ import json
 import os
 import socket
 import subprocess
+import sys
 from pathlib import Path
+
+SUBPROCESS_TIMEOUT_SECONDS = 120
+NIX_EVAL_TIMEOUT_SECONDS = 60
+
+
+def _normalize_host(host: str | None) -> str:
+    """Map empty/localhost hostnames to the machine hostname."""
+    if not host or host.strip() == "" or host.strip().lower() == "localhost":
+        fallback = socket.gethostname().split(".")[0]
+        print(
+            f"Warning: empty/localhost hostname supplied; using local hostname '{fallback}'",
+            file=sys.stderr,
+        )
+        return fallback
+    return host.split(".")[0]
 
 
 def clean() -> None:
-    subprocess.run(["nh", "clean", "all"], check=True)
+    subprocess.run(["nh", "clean", "all"], check=True, timeout=SUBPROCESS_TIMEOUT_SECONDS)
 
 
 def run(
@@ -27,25 +43,63 @@ def run(
         cmd.append("-u")
     elif update is not None:
         cmd.extend(["-U", update])
-    subprocess.run(cmd, env=custom_env, check=True)
+    subprocess.run(cmd, env=custom_env, check=True, timeout=SUBPROCESS_TIMEOUT_SECONDS)
+
+
+def _validate_flake_path_for_nix_expr(flake_path: Path) -> str:
+    """Validate a flake path for safe interpolation into a Nix expression.
+
+    Rejects quotes/newlines to prevent Nix expression injection. Returns a
+    JSON-encoded path string safe to embed in the expression.
+    """
+    raw = str(flake_path)
+    if any(c in raw for c in ('"', "'", "`", "$", "\n", "\r", "\x00")):
+        raise ValueError(
+            f"Refusing to interpolate unsafe flake path into Nix expression: {raw!r} "
+            "(contains quotes, newlines, or shell/Nix metacharacters)"
+        )
+    # json.dumps produces a double-quoted, escaped string Nix can parse as a string literal.
+    return json.dumps(f"path:{raw}")
 
 
 def parse_flake(flake_url: Path | str) -> dict[str, str]:
     flake_path = Path(flake_url).expanduser().resolve()
-    get_flake = f'builtins.getFlake "path:{flake_path}"'
+    try:
+        encoded = _validate_flake_path_for_nix_expr(flake_path)
+    except ValueError as exc:
+        print(f"Error: invalid flake path: {exc}", file=sys.stderr)
+        sys.exit(1)
+    get_flake = f"builtins.getFlake {encoded}"
     configs_expr = (
         f"let f = {get_flake}; in {{ "
         "nixos = builtins.attrNames (f.nixosConfigurations or {}); "
         "darwin = builtins.attrNames (f.darwinConfigurations or {}); "
         "home = builtins.attrNames (f.homeConfigurations or {}); }"
     )
-    result = subprocess.run(
-        ["nix", "eval", "--impure", "--json", "--expr", configs_expr],
-        text=True,
-        stdout=subprocess.PIPE,
-        check=True,
-    )
-    configs = json.loads(result.stdout)
+    try:
+        result = subprocess.run(
+            ["nix", "eval", "--impure", "--json", "--expr", configs_expr],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=True,
+            timeout=NIX_EVAL_TIMEOUT_SECONDS,
+        )
+    except subprocess.CalledProcessError as exc:
+        print(f"Error: `nix eval` failed for flake {flake_path}:", file=sys.stderr)
+        if exc.stderr:
+            print(exc.stderr.strip(), file=sys.stderr)
+        else:
+            print(exc, file=sys.stderr)
+        sys.exit(1)
+    except subprocess.TimeoutExpired:
+        print(f"Error: `nix eval` timed out for flake {flake_path}", file=sys.stderr)
+        sys.exit(1)
+    try:
+        configs = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        print(f"Error: could not parse `nix eval` output as JSON: {exc}", file=sys.stderr)
+        sys.exit(1)
     output: dict[str, str] = {}
     for host in configs.get("nixos", []):
         output[host] = "os"
@@ -57,7 +111,7 @@ def parse_flake(flake_url: Path | str) -> dict[str, str]:
 
 
 def print_version():
-    subprocess.run(["nh", "--version"], check=True)
+    subprocess.run(["nh", "--version"], check=True, timeout=SUBPROCESS_TIMEOUT_SECONDS)
 
 
 def main():
@@ -109,6 +163,7 @@ def main():
     if args.version:
         print_version()
         return
+    args.host = _normalize_host(args.host)
     if args.mode == "clean":
         clean()
         return
