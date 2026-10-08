@@ -6,82 +6,58 @@ import subprocess
 from pathlib import Path
 
 
-def mkCmd(cmd: str) -> list[str]:
-    return cmd.split(" ")
-
-
-def get_build_host(host: str) -> str:
-    if host == "duet3":
-        return "oracle"
-    return host
-
-
 def clean() -> None:
-    cmd = mkCmd("nh clean all")
-    subprocess.run(cmd, check=True)
+    subprocess.run(["nh", "clean", "all"], check=True)
 
 
 def run(
-    type: str,
+    nh_cmd: str,
     mode: str,
     host: str,
     flake_path: Path | str,
     remote: bool,
     update: bool | str | None,
-):
+) -> None:
     custom_env = os.environ.copy()
     custom_env["NH_FLAKE"] = str(flake_path)
-    command = f"nh {type} {mode} -H {host}"
-    cmd = mkCmd(command)
+    cmd = ["nh", nh_cmd, mode, "-H", host]
     if remote:
-        cmd.extend(
-            [
-                "--build-host",
-                get_build_host(host),
-                "--target-host",
-                host,
-            ]
-        )
+        cmd.extend(["--build-host", host, "--target-host", host])
     if update is True:
-        cmd.extend(["-u"])
-    elif update is False:
-        pass
+        cmd.append("-u")
     elif update is not None:
         cmd.extend(["-U", update])
     subprocess.run(cmd, env=custom_env, check=True)
 
 
-def get_hosts(hosts: dict) -> dict[str, str]:
+def parse_flake(flake_url: Path | str) -> dict[str, str]:
+    flake_path = Path(flake_url).expanduser().resolve()
+    get_flake = f'builtins.getFlake "path:{flake_path}"'
+    configs_expr = (
+        f"let f = {get_flake}; in {{ "
+        "nixos = builtins.attrNames (f.nixosConfigurations or {}); "
+        "darwin = builtins.attrNames (f.darwinConfigurations or {}); "
+        "home = builtins.attrNames (f.homeConfigurations or {}); }"
+    )
+    result = subprocess.run(
+        ["nix", "eval", "--impure", "--json", "--expr", configs_expr],
+        text=True,
+        stdout=subprocess.PIPE,
+        check=True,
+    )
+    configs = json.loads(result.stdout)
     output: dict[str, str] = {}
-    for host, info in hosts.items():
-        system = info.get("system")
-        host_type = info.get("hostType")
-        if system == "":
-            continue
-        if host_type == "darwin":
-            output[host] = "darwin"
-        elif host_type == "home":
-            output[host] = "home"
-        elif host_type == "nixos":
-            output[host] = "os"
+    for host in configs.get("nixos", []):
+        output[host] = "os"
+    for host in configs.get("darwin", []):
+        output[host] = "darwin"
+    for host in configs.get("home", []):
+        output[host] = "home"
     return output
 
 
-def parse_flake(flake_url: Path | str):
-    cmd = mkCmd(f"nix eval {flake_url}#hosts --json")
-    outputs = subprocess.run(
-        cmd,
-        text=True,
-        capture_output=True,
-        check=True,
-    )
-    hosts = json.loads(outputs.stdout)
-    return get_hosts(hosts)
-
-
 def print_version():
-    cmd = mkCmd("nh --version")
-    subprocess.run(cmd, check=True)
+    subprocess.run(["nh", "--version"], check=True)
 
 
 def main():
@@ -108,7 +84,7 @@ def main():
         "-H",
         type=str,
         help="Host to update. Defaults to machine hostname",
-        default=socket.gethostname(),
+        default=socket.gethostname().split(".")[0],
     )
     parser.add_argument(
         "--remote",
@@ -136,13 +112,14 @@ def main():
     if args.mode == "clean":
         clean()
         return
+    if args.flake is None:
+        parser.error("--flake is required (pass -F or set NH_FLAKE)")
     flake_hosts = parse_flake(args.flake)
-    type = flake_hosts.get(args.host)
-    if type is None:
-        print(f"\033[31mError: Host {args.host} not in flake\033[0m")
-        return
+    nh_cmd = flake_hosts.get(args.host)
+    if nh_cmd is None:
+        parser.error(f"Host {args.host} not in flake")
     run(
-        type,
+        nh_cmd,
         args.mode,
         args.host,
         args.flake,
