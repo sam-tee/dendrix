@@ -8,8 +8,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-SUBPROCESS_TIMEOUT_SECONDS = 120
-NIX_EVAL_TIMEOUT_SECONDS = 60
 # Remote darwin deploys (rsync + ssh + remote build) can take a while.
 REMOTE_TIMEOUT_SECONDS = 3600
 DARWIN_REMOTE_MKTEMP_TEMPLATE = "/tmp/nhw-flake.XXXXXX"
@@ -48,7 +46,7 @@ def _ssh_base_opts() -> list[str]:
 
 
 def clean() -> None:
-    subprocess.run(["nh", "clean", "all"], check=True, timeout=SUBPROCESS_TIMEOUT_SECONDS)
+    subprocess.run(["nh", "clean", "all"], check=True)
 
 
 def run(
@@ -84,7 +82,7 @@ def run(
         cmd.append("-u")
     elif update is not None:
         cmd.extend(["-U", update])
-    subprocess.run(cmd, env=custom_env, check=True, timeout=SUBPROCESS_TIMEOUT_SECONDS)
+    subprocess.run(cmd, env=custom_env, check=True)
 
 
 def _mk_remote_temp_dir(ssh_target: str, ssh_opts: list[str]) -> str:
@@ -94,7 +92,6 @@ def _mk_remote_temp_dir(ssh_target: str, ssh_opts: list[str]) -> str:
         text=True,
         capture_output=True,
         check=True,
-        timeout=NIX_EVAL_TIMEOUT_SECONDS,
     )
     # Login sessions can print MOTD/profile noise to stdout before the
     # command output, so take the last line (mktemp's path). The regex
@@ -174,7 +171,6 @@ def _cleanup_remote_temp_dir(
         subprocess.run(
             ["ssh", *ssh_opts, ssh_target, "rm", "-rf", "--", remote_tmp],
             check=True,
-            timeout=NIX_EVAL_TIMEOUT_SECONDS,
         )
     except (subprocess.SubprocessError, OSError) as exc:
         print(
@@ -246,7 +242,6 @@ def parse_flake(flake_url: Path | str) -> dict[str, str]:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             check=True,
-            timeout=NIX_EVAL_TIMEOUT_SECONDS,
         )
     except subprocess.CalledProcessError as exc:
         print(f"Error: `nix eval` failed for flake {flake_path}:", file=sys.stderr)
@@ -254,9 +249,6 @@ def parse_flake(flake_url: Path | str) -> dict[str, str]:
             print(exc.stderr.strip(), file=sys.stderr)
         else:
             print(exc, file=sys.stderr)
-        sys.exit(1)
-    except subprocess.TimeoutExpired:
-        print(f"Error: `nix eval` timed out for flake {flake_path}", file=sys.stderr)
         sys.exit(1)
     try:
         configs = json.loads(result.stdout)
@@ -274,7 +266,7 @@ def parse_flake(flake_url: Path | str) -> dict[str, str]:
 
 
 def print_version():
-    subprocess.run(["nh", "--version"], check=True, timeout=SUBPROCESS_TIMEOUT_SECONDS)
+    subprocess.run(["nh", "--version"], check=True)
 
 
 def main():
