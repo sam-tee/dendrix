@@ -28,7 +28,6 @@ def replace_references(node, old_value, new_value):
 def update_secrets(
     host_age_key: str,
     target_host: str,
-    secret_dir: Path,
     flake_path: Path,
     rule_index: int | None = None,
     auto_yes: bool = False,
@@ -38,19 +37,24 @@ def update_secrets(
             f"Invalid host name {target_host!r}: "
             "only alphanumeric characters, dash and underscore are allowed"
         )
-    yaml_file = secret_dir / ".sops.yaml"
+    yaml_file = flake_path / ".sops.yaml"
+    secrets_yaml = flake_path / "secrets.yaml"
+    if not yaml_file.is_file():
+        raise RuntimeError(f"SOPS config not found: {yaml_file}")
+    if not secrets_yaml.is_file():
+        raise RuntimeError(f"Encrypted secrets file not found: {secrets_yaml}")
     status = subprocess.run(
-        ["git", "status", "--porcelain"],
-        cwd=secret_dir,
+        ["git", "status", "--porcelain", "--", ".sops.yaml", "secrets.yaml"],
+        cwd=flake_path,
         text=True,
         capture_output=True,
         check=True,
         timeout=120,
     )
-    if status.stdout:
+    if status.stdout.strip():
         raise RuntimeError(
-            f"Secrets repository {secret_dir}\
-            has uncommitted changes"
+            "Flake has uncommitted changes to .sops.yaml/secrets.yaml; "
+            "commit or stash them before deploying"
         )
 
     yaml = YAML()
@@ -154,12 +158,12 @@ def update_secrets(
                     f"in {yaml_file}"
                 )
         for age_group in target_groups:
-            age_group.append(replacement)
+            age_group["age"].append(replacement)
 
         print(f"Added secrets key for {target_host}")
     # Atomic write: write to a temp file in the same directory, then replace.
     fd, tmp_name = tempfile.mkstemp(
-        dir=str(secret_dir), prefix=".sops.yaml.", suffix=".tmp"
+        dir=str(flake_path), prefix=".sops.yaml.", suffix=".tmp"
     )
     try:
         with os.fdopen(fd, "w") as f:
@@ -172,36 +176,28 @@ def update_secrets(
             pass
         raise
 
-    secrets_yaml = secret_dir / "secrets.yaml"
-    if not secrets_yaml.is_file():
-        raise RuntimeError(f"Encrypted secrets file not found: {secrets_yaml}")
-
     subprocess.run(
         ["sops", "updatekeys", "-y", str(secrets_yaml)],
-        cwd=secret_dir,
+        cwd=flake_path,
         check=True,
         timeout=120,
     )
 
+    # Secrets live in-tree, so commit them to the flake checkout. Pushing
+    # is left to the user: `git push` also pushes unrelated commits.
     subprocess.run(
         ["git", "add", ".sops.yaml", "secrets.yaml"],
-        cwd=secret_dir,
+        cwd=flake_path,
         check=True,
         timeout=120,
     )
     subprocess.run(
         ["git", "commit", "-m", f"deploy: updated host {target_host}"],
-        cwd=secret_dir,
-        check=True,
-        timeout=120,
-    )
-    subprocess.run(["git", "push"], cwd=secret_dir, check=True, timeout=120)
-    subprocess.run(
-        ["nix", "flake", "update", "secrets"],
         cwd=flake_path,
         check=True,
         timeout=120,
     )
+    print("Committed updated secrets; run `git push` after deploying")
 
 
 def get_age_key(host_ip: str, host_port: int) -> str:
@@ -359,7 +355,11 @@ def deploy(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Deploy a NixOS host with nixos-anywhere, rotating "
+        "its sops age key into the in-tree secrets "
+        "(.sops.yaml/secrets.yaml)."
+    )
     parser.add_argument(
         "--host",
         "-H",
@@ -375,13 +375,6 @@ if __name__ == "__main__":
         default=Path(os.environ["NH_FLAKE"]).expanduser()
         if "NH_FLAKE" in os.environ
         else None,
-    )
-    parser.add_argument(
-        "--secrets",
-        "-S",
-        type=Path,
-        help="Path to secrets directory",
-        default=Path("~/nix-secrets").expanduser(),
     )
     parser.add_argument(
         "--target",
@@ -433,7 +426,6 @@ if __name__ == "__main__":
     update_secrets(
         host_age_key=age_key,
         target_host=args.host,
-        secret_dir=args.secrets,
         flake_path=args.flake,
         rule_index=args.secrets_rule_index,
         auto_yes=args.yes,
