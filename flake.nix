@@ -16,7 +16,6 @@
 
     overlays.default = final: _: {deploy-py = final.callPackage ./package.nix {};};
 
-
     devShells = forAllSystems (pkgs: {
       default = pkgs.mkShell {
         packages = [(pkgs.python3.withPackages (ps: [ps.ruamel-yaml])) pkgs.ruff pkgs.ty];
