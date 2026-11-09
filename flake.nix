@@ -16,7 +16,6 @@
 
     overlays.default = final: _: {nhw = final.callPackage ./package.nix {};};
 
-
     devShells = forAllSystems (pkgs: {
       default = pkgs.mkShell {
         packages = [pkgs.python3 pkgs.ruff pkgs.ty];
