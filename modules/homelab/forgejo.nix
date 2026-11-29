@@ -76,8 +76,8 @@
         security.REVERSE_PROXY_TRUSTED_PROXIES = "${caddyIP}/32,127.0.0.1/32,::1/128";
       };
     };
-    homelab.backup = {
-      paths = [cfg.stateDir];
+    homelab.backup.forgejo = {
+      state = [cfg.stateDir];
       databases = [cfg.database.name];
     };
     services.openssh.settings.AllowUsers = [cfg.user];

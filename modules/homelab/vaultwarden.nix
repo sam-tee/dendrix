@@ -4,7 +4,12 @@
     inherit (email) from host user;
     inherit (self.services.vaultwarden) fqdn port;
   in {
-    homelab.backup.paths = [config.services.vaultwarden.backupDir];
+    homelab.backup.vaultwarden = let
+      inherit (config.services.vaultwarden) backupDir;
+    in {
+      state = [backupDir];
+      dumps = ["${backupDir}/db.sqlite3"];
+    };
     sops.secrets."vaultwarden.env".owner = "vaultwarden";
     services.vaultwarden = {
       enable = true;

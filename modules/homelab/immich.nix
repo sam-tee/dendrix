@@ -4,7 +4,10 @@
     inherit (config.services.immich) user;
     inherit (self.services.immich) fqdn port;
   in {
-    homelab.backup.paths = map (dir: "${config.services.immich.mediaLocation}/${dir}") ["backups" "library/admin"];
+    homelab.backup.immich = {
+      state = ["${config.services.immich.mediaLocation}/library/admin"];
+      dumps = ["${config.services.immich.mediaLocation}/backups"];
+    };
     users.users.${user}.extraGroups = ["video" "render"];
     sops.secrets."immichSmtpPwd" = {
       key = "smtpPwd";

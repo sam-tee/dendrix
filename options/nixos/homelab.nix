@@ -5,20 +5,31 @@
     ...
   }: let
     inherit (lib) mkOption mkTsIp;
-    inherit (lib.types) listOf path str;
+    inherit (lib.types) attrsOf listOf path str submodule;
   in {
     options.homelab = {
-      backup = {
-        paths = mkOption {
-          type = listOf str;
-          default = [];
-          description = "Absolute paths on this host that the backup host copies nightly.";
-        };
-        databases = mkOption {
-          type = listOf str;
-          default = [];
-          description = "PostgreSQL databases on this host to dump nightly, ready for the backup host to copy.";
-        };
+      backup = mkOption {
+        default = {};
+        description = "Apps on this host that the backup host copies nightly into `<dataDir>/backups/<app>/{state,database}`.";
+        type = attrsOf (submodule {
+          options = {
+            state = mkOption {
+              type = listOf str;
+              default = [];
+              description = "Absolute paths mirrored into `state/`, keeping only the latest copy.";
+            };
+            databases = mkOption {
+              type = listOf str;
+              default = [];
+              description = "PostgreSQL databases dumped nightly and kept as dated snapshots in `database/`.";
+            };
+            dumps = mkOption {
+              type = listOf str;
+              default = [];
+              description = "Absolute paths of database dumps the app writes itself, kept as dated snapshots in `database/`.";
+            };
+          };
+        });
       };
       user = mkOption {
         default = "media";
