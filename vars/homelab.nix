@@ -21,11 +21,11 @@ in {
       grafana = mkService "duet" 3030 "grafana";
       home-assistant = mkService "u410" 8123 "ha";
       immich = mkPublicService "u410" 2283 "photos";
-      jellyfin = mkPublicService "u410" 8096 "media";
+      jellyfin = mkPublicService "u410" 8096 "media" // {probePath = "/web/";};
       lidarr = mkService "u410" 8686 "lidarr";
       linkwarden = mkService "u410" 9183 "link";
       mealie = mkPublicService "oracle" 9876 "cooking";
-      navidrome = mkPublicService "u410" 4533 "music";
+      navidrome = mkPublicService "u410" 4533 "music" // {probePath = "/app/";};
       nextcloud = mkService "" 0 "";
       nix-pr = mkService "oracle" 8733 "prs";
       ntfy = mkPublicService "oracle" 4198 "ntfy";

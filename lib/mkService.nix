@@ -1,6 +1,7 @@
 {self, ...}: rec {
   mkGenericService = isPublic: host: port: subdomain: {
     inherit port host subdomain;
+    probePath = "/";
     tailnetOnly = !isPublic;
     fqdn =
       if subdomain == ""
