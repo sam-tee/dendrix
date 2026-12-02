@@ -802,11 +802,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794199742,
-        "narHash": "sha256-6GpJXZgUVzDcXnhRKfR6Vo4U5XX9UouhvLymHCiAXlY=",
+        "lastModified": 1796243333,
+        "narHash": "sha256-2OgP3vx2O26c9OrhdhLFl03jqO2PXY/Hmjar9v4su6s=",
         "ref": "refs/heads/main",
-        "rev": "5f61fbfb0cf0819452ecbc2f6d2d3cc14e4c1621",
-        "revCount": 7,
+        "rev": "b837ec9d797fc9b73934ff033aea5b59d0daf263",
+        "revCount": 8,
         "type": "git",
         "url": "https://git.samtee.party/sam-tee/sports-ntfy.git"
       },
