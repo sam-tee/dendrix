@@ -62,6 +62,7 @@ in {
           };
           privacy-badger.id = "pkehgijcmpdhfbdbbnkijodmdjhbjlgp";
           linkwarden.id = "pnidmkljnhbjfffciajlcpeldoljnidn";
+          opencode-browse.id = "mfnicocicmmlkpjnaffgihfjhdgjkdjg";
         };
         preferences = {
           helium = {
