@@ -334,7 +334,6 @@ def deploy(
         ["nix", "flake", "archive", "--no-write-lock-file"],
         cwd=flake_path,
         check=True,
-        timeout=120,
     )
 
     cmd = [
@@ -363,7 +362,7 @@ def deploy(
 
     deploy_env = os.environ.copy()
     deploy_env.pop("SSH_AUTH_SOCK", None)
-    subprocess.run(cmd, env=deploy_env, check=True, timeout=120)
+    subprocess.run(cmd, env=deploy_env, check=True)
 
 
 if __name__ == "__main__":
