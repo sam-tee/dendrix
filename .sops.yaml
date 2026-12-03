@@ -7,6 +7,7 @@ keys:
   - &s340 age1x3e4ln87usy73ceafhmayhpwf96d989zxevw3xksur7euq623czsmrfvl5
   - &u410 age15vldjpum583ah9hjc6uz97judmh4psvq4vuv50mr9z2xqhsz6ulqp9ywv3
   - &oracle age1lsxdrztk2hpg5tt4wnt2w42ls09553pzn430xscv8w9r0jq5kutqkkdftv
+  - &hp age1wah7xmt0273vcrs6ujdxdcm29cvshhvekuv3t8xphecy9hplt4kq090uqd
 creation_rules:
   - path_regex: secrets.yaml$
     key_groups:
@@ -19,3 +20,4 @@ creation_rules:
           - *s340
           - *u410
           - *oracle
+          - *hp
