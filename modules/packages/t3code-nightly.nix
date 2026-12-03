@@ -6,13 +6,13 @@ _: {
     ...
   }:
     lib.optionalAttrs (system == "x86_64-linux" || system == "aarch64-linux") (let
-      version = "0.1.14-nightly.20261201.5580";
+      version = "0.1.14-nightly.20261202.5624";
       desktop_asset_x86_64 = "T3-Code-Nightly-x86_64.AppImage";
       desktop_asset_aarch64 = "T3-Code-Nightly-arm64.AppImage";
-      desktop_hash_x86_64 = "sha256-uWTR8uHyScRSIKc75s0hk5i01fWhDeE9wCx/l+kdJNQ=";
-      desktop_hash_aarch64 = "sha256-nYvOq8kVOF06euik+JgFg/Iz2uEdB3xjXk7WwkzGn6M=";
-      cli_hash_x86_64 = "sha256-Mawnouz7lVUZjfyISidGDlPu4JhjdDoJseGf5CmpVo8=";
-      cli_hash_aarch64 = "sha256-q+xA28nlBObM4yuOwp5KaOcEB8dq+FbrLUcGKXXPfc8=";
+      desktop_hash_x86_64 = "sha256-da4E4SCt1k43NPhikzSxSKhoK0b32poLJQu9F3c+vig=";
+      desktop_hash_aarch64 = "sha256-zBU3I/w8KIojQRNsQw8AhY+eXkeUI2jrbI1st0vMVyg=";
+      cli_hash_x86_64 = "sha256-cfcJhQzKU2j/CdPlqV+VHAqZBwYYIVs2V+SBkAVgmds=";
+      cli_hash_aarch64 = "sha256-gDpbt+YnU5l0qCauCl9YnBpB5LFtb4Q9w8+kXf5q5gA=";
       isX86 = system == "x86_64-linux";
       desktopSrc = pkgs.fetchurl (
         if isX86
