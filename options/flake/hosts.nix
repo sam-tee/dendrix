@@ -45,7 +45,7 @@ in {
           default = "";
         };
         hostType = mkOption {
-          type = enum ["server" "desktop" "darwin" "mobile" "other"];
+          type = enum ["server" "desktop" "darwin" "mobile" "iso" "other"];
           default = "other";
         };
         tailscaleIP = mkOption {

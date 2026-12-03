@@ -1,0 +1,85 @@
+name: Release installer ISO
+
+on:
+  # Weekly, after the nightly cache run has bumped the lock file.
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: installer-iso
+  cancel-in-progress: true
+
+jobs:
+  release-iso:
+    runs-on: native
+    env:
+      API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ISO
+        id: build
+        run: |
+          set -eu
+          out="$(nix build .#nixosConfigurations.iso.config.system.build.isoImage --print-out-paths --no-link)"
+          iso="$(find "$out/iso" -name '*.iso' -print -quit)"
+          test -n "$iso"
+          mkdir -p dist
+          cp "$iso" dist/
+          (cd dist && sha256sum -- *.iso > "$(basename "$iso").sha256")
+          echo "version=$(nix eval --raw .#nixosConfigurations.iso.config.system.nixos.version)" >> "$GITHUB_OUTPUT"
+          ls -lh dist
+
+      - name: Publish release
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          auth="Authorization: token $TOKEN"
+          tag="installer-$(date -u +%Y%m%d)-${SHA:0:8}"
+
+          body="$(printf '%s\n\n%s\n\n%s\n' \
+            "x86_64-linux installer built from ${SHA} (NixOS ${VERSION})." \
+            "Boots with sshd running and the \`iso\` key authorised for the \`iso\` user, so it can be installed straight away:" \
+            "\`deploy-py -H <hostname> -T iso@<installer-ip>\`")"
+
+          release_id="$(
+            jq -n --arg tag "$tag" --arg sha "$SHA" --arg body "$body" \
+              '{tag_name: $tag, target_commitish: $sha, name: ("Installer " + $tag), body: $body}' |
+            curl --fail-with-body -sS -X POST -H "$auth" -H "Content-Type: application/json" \
+              --data-binary @- "$API/releases" |
+            jq -r .id
+          )"
+
+          for file in dist/*; do
+            curl --fail-with-body -sS -o /dev/null -X POST -H "$auth" \
+              -F "attachment=@$file" \
+              "$API/releases/$release_id/assets?name=$(basename "$file")"
+          done
+
+          # Only the newest ISO is kept: each one is around a gigabyte.
+          curl --fail-with-body -sS -H "$auth" "$API/releases?limit=50" |
+            jq -r --argjson id "$release_id" \
+              '.[] | select(.id != $id and (.tag_name | startswith("installer-"))) | "\(.id) \(.tag_name)"' |
+            while read -r old_id old_tag; do
+              curl --fail-with-body -sS -X DELETE -H "$auth" "$API/releases/$old_id"
+              curl --fail-with-body -sS -X DELETE -H "$auth" "$API/tags/$old_tag"
+            done
+
+      - name: Send ntfy notification
+        if: always()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+          RELEASES_URL: ${{ github.server_url }}/${{ github.repository }}/releases
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            curl -H "Title: Dendrix Installer Released" -H "Tags: cd,white_check_mark" \
+              -H "Click: $RELEASES_URL" -d "${GITHUB_SHA:0:8}" "${{ secrets.NTFY_URL }}"
+          else
+            curl -H "Title: Dendrix Installer Failed" -H "Priority: high" -H "Tags: warning,x" \
+              -H "Click: $RUN_URL" -d "${GITHUB_SHA:0:8}" "${{ secrets.NTFY_URL }}"
+          fi

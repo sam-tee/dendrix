@@ -3,14 +3,11 @@
   self,
   ...
 }: {
-  flake.modules.nixos.deploy = {
-    lib,
-    pkgs,
-    ...
-  }: {
+  flake.modules.nixos.deploy = {lib, ...}: {
     imports = [
       inputs.disko.nixosModules.disko
       self.modules.generic.nixSettings
+      self.modules.nixos.fleetFirmware
       self.modules.nixos.networking
       self.modules.nixos.sops
       self.modules.nixos.ssh
@@ -32,17 +29,5 @@
       setNixPath = false;
     };
     system.disableInstallerTools = true;
-    hardware = {
-      enableRedistributableFirmware = lib.mkForce false;
-      wirelessRegulatoryDatabase = true;
-      firmware = [
-        (pkgs.runCommand "deploy-firmware" {} ''
-          cd ${pkgs.linux-firmware}/lib/firmware
-          for f in rtw88/rtw8821c* rtw88/rtw8821a* iwlwifi-ty-a0-gf-a0* xe/bmg_* i915/bmg_dmc* i915/tgl_dmc* amdgpu/picasso_* amdgpu/raven_dmcu*; do
-            install -Dm444 "$(readlink -f "$f")" "$out/lib/firmware/$f"
-          done
-        '')
-      ];
-    };
   };
 }

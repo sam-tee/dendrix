@@ -26,7 +26,7 @@ when defined.
 - `lib/`: plain helper files (not flake modules), each a function of
   `{lib, inputs, self}` returning an attrset that is merged over nixpkgs'
   `lib`. Flake, NixOS and darwin modules call them as `lib.<name>`
-  (`mkNixos`, `mkServer`, `mkDarwin`, `mkMobile`, `mkService`,
+  (`mkNixos`, `mkServer`, `mkDarwin`, `mkMobile`, `mkIso`, `mkService`,
   `mkRemoteBuilder`, `mkTsIp`, `mkJsonMerge`, `importTree`). `lib/` is
   authoritative: a helper with the same name as a nixpkgs one replaces it.
   Names must be unique across `lib/` files (not checked).
@@ -42,7 +42,9 @@ when defined.
   `server` is the shared headless-server bundle (passwordless wheel sudo).
 - `modules/system/`: shared system modules (ssh, sops, user, networking,
   tailscale, syncthing, boot, fail2ban, battery, disko, fonts, vms,
-  `deploy` minimal install bundle (see docs/commands.md),
+  `fleetFirmware` (the hosts' own firmware), `deploy` minimal install
+  bundle and the `installer` base for `iso`
+  hosts (see docs/commands.md),
   mobile, ...).
 - `modules/cli/`, `modules/gui/`, `modules/de/`, `modules/ai/`: CLI tools,
   GUI apps, desktop environments, and AI tooling (ollama, t3code).

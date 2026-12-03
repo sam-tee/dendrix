@@ -125,6 +125,10 @@ in {
             Port 22
             User forgejo
 
+          Match user iso
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/keys/iso
+
           Host *
             SendEnv ${envVar}
         ''

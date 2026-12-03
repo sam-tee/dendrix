@@ -4,11 +4,12 @@
   ...
 }: let
   inherit (self) hosts;
-  inherit (lib) filterAttrs mapAttrs mkServer mkNixos mkMobile mkDarwin;
+  inherit (lib) filterAttrs mapAttrs mkServer mkNixos mkMobile mkIso mkDarwin;
   builders = {
     server = mkServer;
     desktop = mkNixos;
     mobile = mkMobile;
+    iso = mkIso;
   };
 in {
   flake.nixosConfigurations =

@@ -42,14 +42,36 @@ plus `boot`, `<hostname>Hardware` and `<hostname>Disko`. Every other module,
 including `default`, `server` and `nixos.<hostname>`, is skipped, so the
 install copies a small closure instead of the full system.
 
-The bundle ships only the firmware the existing hosts' Wi-Fi and GPU chips
-load (the list in `modules/system/deploy.nix`), not all of `linux-firmware`.
-When installing a new machine, add its chips' firmware there first, or it may
-come up without Wi-Fi.
+The bundle and the installer ISO ship only the firmware the existing
+hosts' Wi-Fi and GPU chips load (the list in `modules/system/firmware.nix`),
+not all of `linux-firmware`. When installing a new machine, add its chips'
+firmware there first, or it may come up without Wi-Fi.
+
+For x86_64 machines, boot the dendrix installer ISO (host `iso`,
+`hosts/iso.nix`, built by `mkIso` on top of the shared
+`modules/system/installer.nix`), from the latest `installer-*` release
+on Forgejo or built locally:
 
 ```sh
-deploy-py -H <hostname> -T nixos@<installer-ip>
+nix build .#nixosConfigurations.iso.config.system.build.isoImage
 ```
+
+then, from another machine:
+
+```sh
+deploy-py -H <hostname> -T iso@<installer-ip>
+```
+
+Its `iso` user accepts only the `iso` host's `pubKey` (private half in
+the `ssh/iso` secret), which the client ssh config offers for
+any `iso@` login, so no password is needed. It also has the dendrix
+cache configured and tailscale available (`sudo tailscale up` for
+installs off the LAN). It boots with `toram`, so the USB stick can be
+removed once it is up.
+
+With the upstream NixOS ISO, set a password with `passwd` on the console
+first and use `-T nixos@<installer-ip>`. aarch64 hosts use the upstream
+mobile-nixos images or nixos-anywhere instead.
 
 Once it boots, run `sudo tailscale up` on the host, remove `"deploy"`
 from its modules, then deploy the full config with `nhw` (below).
@@ -88,6 +110,10 @@ CI runs on `git.samtee.party` (not GitHub, so `gh` does not work):
   `testing-*`, nightly and on manual dispatch: builds and pushes to the
   Attic cache, syncs generated docs, updates the lock file (nightly) and
   releases `main` to the `deploy` branch.
+- `.forgejo/workflows/installer.yml` runs weekly (Monday 03:00 UTC, after
+  the nightly lock update) and on manual dispatch: builds the x86_64
+  installer ISO and publishes it, with a `.sha256`, as an
+  `installer-<date>-<sha>` release, deleting older `installer-*` releases.
 
 `scripts/ci-logs.sh` uses `$FORGEJO_TOKEN` or the `fj auth login` token
 (from `$XDG_DATA_HOME/forgejo-cli/keys.json`, falling back to

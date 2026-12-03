@@ -8,6 +8,7 @@ Auto-generated mirror — do not edit by hand. Source of truth: `flake.hosts` in
 |   `duet`   |     `lenovo-krane`     |  mobile   |                     server, laptop-server                     |
 |  `duet3`   |  `lenovo-wormdingler`  |  mobile   |                   gui, hyprTouch, moonlight                   |
 |    `hp`    |     `x86_64-linux`     |  server   |                            mangowc                            |
+|   `iso`    |     `x86_64-linux`     |    iso    |                               -                               |
 |   `mba`    |    `aarch64-darwin`    |  darwin   |                         paneru, xcode                         |
 |  `oracle`  |    `aarch64-linux`     |  server   |                               -                               |
 |   `s340`   |     `x86_64-linux`     |  desktop  |                  calibre, linuxAll, mangowc                   |
