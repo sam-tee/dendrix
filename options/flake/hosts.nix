@@ -56,7 +56,7 @@ in {
         modules = mkOption {
           type = listOf str;
           default = [];
-          description = "Extra flake modules to import for this host, resolved in the mk* helper's namespace (e.g. self.modules.nixos). Desktop/server hosts also auto-import `<hostname>Hardware` (required) and `<hostname>Disko` when defined.";
+          description = "Extra flake modules to import for this host, resolved in the mk* helper's namespace (e.g. self.modules.nixos). Desktop/server hosts also auto-import `<hostname>Hardware` (required) and `<hostname>Disko` when defined. Adding `deploy` to a desktop/server host builds only the minimal `deploy` bundle (plus boot, hardware and disko) and ignores every other module, for a first install with deploy-py.";
         };
         autoDeploy = mkOption {
           type = bool;

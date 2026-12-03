@@ -13,48 +13,56 @@
     |> mapAttrsToList (hostname: _: mkRemoteBuilder config {inherit hostname;});
 in {
   flake.modules = {
-    generic.default = self.modules.generic.nix;
-    generic.nix = {
-      config,
-      hostname,
-      ...
-    }: {
+    generic = {
+      default = self.modules.generic.nix;
       nix = {
-        distributedBuilds = true;
-        buildMachines = remoteBuildMachines config hostname;
-        optimise.automatic = true;
-        channel.enable = false;
-        settings = {
-          use-xdg-base-directories = true;
-          keep-going = true;
-          warn-dirty = false;
-          builders-use-substitutes = true;
-          extra-substituters = ["https://cache.${self.domain}/dendrix"];
-          extra-trusted-public-keys = ["dendrix:lYCtmFj4pkP8VyJq0LryToQfVAXpMcRou8wPFKOw2xI="];
-          flake-registry = "";
-          experimental-features = [
-            "flakes"
-            "nix-command"
-            "pipe-operators"
-          ];
-          trusted-users = [
-            "root"
-            "@build"
-            "@wheel"
-            "@admin"
-          ];
+        config,
+        hostname,
+        ...
+      }: {
+        imports = [self.modules.generic.nixSettings];
+        nix = {
+          distributedBuilds = true;
+          buildMachines = remoteBuildMachines config hostname;
+          optimise.automatic = true;
+          registry =
+            (flakeInputs |> builtins.mapAttrs (_: flake: {inherit flake;}))
+            // {
+              nixpkgs = mkForce {flake = inputs.nixpkgs;};
+              den.flake = self;
+            };
         };
-        registry =
-          (flakeInputs |> builtins.mapAttrs (_: flake: {inherit flake;}))
-          // {
-            nixpkgs = mkForce {flake = inputs.nixpkgs;};
-            den.flake = self;
-          };
       };
-      nixpkgs.config = {
-        allowUnfree = true;
-        allowUnsupportedSystem = false;
-        allowAliases = false;
+
+      nixSettings = {
+        nix = {
+          channel.enable = false;
+          settings = {
+            use-xdg-base-directories = true;
+            keep-going = true;
+            warn-dirty = false;
+            builders-use-substitutes = true;
+            extra-substituters = ["https://cache.${self.domain}/dendrix"];
+            extra-trusted-public-keys = ["dendrix:lYCtmFj4pkP8VyJq0LryToQfVAXpMcRou8wPFKOw2xI="];
+            flake-registry = "";
+            experimental-features = [
+              "flakes"
+              "nix-command"
+              "pipe-operators"
+            ];
+            trusted-users = [
+              "root"
+              "@build"
+              "@wheel"
+              "@admin"
+            ];
+          };
+        };
+        nixpkgs.config = {
+          allowUnfree = true;
+          allowUnsupportedSystem = false;
+          allowAliases = false;
+        };
       };
     };
 

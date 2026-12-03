@@ -33,6 +33,22 @@ Use the system matching the machine you are building on, falling back to
 sudo nixos-rebuild switch --flake ~/dendrix#<hostname>
 ```
 
+## Install a new host (deploy-py):
+
+Add `"deploy"` to `hosts.<hostname>.modules` first. The host then builds
+only the minimal `deploy` bundle (`modules/system/deploy.nix`: ssh, user
+with its sops password, networking, tailscale, locale, nix settings, disko)
+plus `boot`, `<hostname>Hardware` and `<hostname>Disko`. Every other module,
+including `default`, `server` and `nixos.<hostname>`, is skipped, so the
+install copies a small closure instead of the full system.
+
+```sh
+deploy-py -H <hostname> -T nixos@<installer-ip>
+```
+
+Once it boots, run `sudo tailscale up` on the host, remove `"deploy"`
+from its modules, then deploy the full config with `nhw` (below).
+
 ## Deploy a remote host:
 
 ```sh

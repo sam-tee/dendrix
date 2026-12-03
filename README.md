@@ -42,6 +42,7 @@ when defined.
   `server` is the shared headless-server bundle (passwordless wheel sudo).
 - `modules/system/`: shared system modules (ssh, sops, user, networking,
   tailscale, syncthing, boot, fail2ban, battery, disko, fonts, vms,
+  `deploy` minimal install bundle (see docs/commands.md),
   mobile, ...).
 - `modules/cli/`, `modules/gui/`, `modules/de/`, `modules/ai/`: CLI tools,
   GUI apps, desktop environments, and AI tooling (ollama, t3code).

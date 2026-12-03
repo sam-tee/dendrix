@@ -3,7 +3,7 @@
   self,
   ...
 }: let
-  inherit (lib) mkNixosModules nixosSystem;
+  inherit (lib) isDeployBundle mkNixosModules nixosSystem optional;
 in {
   mkServer = hostname: {
     ${hostname} = nixosSystem {
@@ -11,7 +11,7 @@ in {
         inherit hostname;
         inherit (self.hosts.${hostname}) username;
       };
-      modules = [self.modules.nixos.server] ++ mkNixosModules hostname;
+      modules = optional (!isDeployBundle hostname) self.modules.nixos.server ++ mkNixosModules hostname;
     };
   };
 }
