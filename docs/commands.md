@@ -42,6 +42,11 @@ plus `boot`, `<hostname>Hardware` and `<hostname>Disko`. Every other module,
 including `default`, `server` and `nixos.<hostname>`, is skipped, so the
 install copies a small closure instead of the full system.
 
+The bundle ships only the firmware the existing hosts' Wi-Fi and GPU chips
+load (the list in `modules/system/deploy.nix`), not all of `linux-firmware`.
+When installing a new machine, add its chips' firmware there first, or it may
+come up without Wi-Fi.
+
 ```sh
 deploy-py -H <hostname> -T nixos@<installer-ip>
 ```
