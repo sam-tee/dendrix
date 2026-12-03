@@ -122,11 +122,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794198789,
-        "narHash": "sha256-TyMVkXGCizbvUPMe2BwGzwS4T1GJOSFX2R70r9Nk8oU=",
+        "lastModified": 1796260594,
+        "narHash": "sha256-kM1D78ZTseKMkK3/sSLI9f4kaWoQdnMtcvSophZMS5k=",
         "ref": "refs/heads/main",
-        "rev": "7dafd7971085e268c8687630bb4a0f6817e941fe",
-        "revCount": 10,
+        "rev": "47e56e6f5ee5356a0dc4a009d9183fcb81829b0a",
+        "revCount": 11,
         "type": "git",
         "url": "https://git.samtee.party/sam-tee/deploy-py.git"
       },
