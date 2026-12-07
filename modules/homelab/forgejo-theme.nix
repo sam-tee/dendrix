@@ -8,7 +8,7 @@ in {
     pkgs,
     ...
   }: let
-    inherit (lib) attrNames concatLines concatMapStringsSep escapeShellArg escapeShellArgs mapAttrsToList;
+    inherit (lib) attrNames concatLines concatMapStringsSep escapeShellArg escapeShellArgs mapAttrsToList replaceStrings;
     cfg = config.services.forgejo;
     cssDir = "${cfg.customDir}/public/assets/css";
     mkThemeCss = variant: let
@@ -571,9 +571,12 @@ in {
     themeName = attrs.name;
     darkFile = pkgs.writeText "theme-${themeName}-dark.css" (mkThemeCss "dark");
     lightFile = pkgs.writeText "theme-${themeName}-light.css" (mkThemeCss "light");
+    # Dark palette is nested under html[data-mode] (set by forgejo-layout's theme-mode.js) so the navbar toggle can switch without a reload.
     autoFile = pkgs.writeText "theme-${themeName}-auto.css" ''
-      @import "theme-${themeName}-light.css";
-      @import "theme-${themeName}-dark.css" (prefers-color-scheme: dark);
+      ${mkThemeCss "light"}
+      html[data-mode="dark"] {
+        ${replaceStrings [":root {"] ["& {"] (mkThemeCss "dark")}
+      }
     '';
     svgIcons = ["favicon.svg" "logo.svg" "forgejo.svg" "forgejo-loading.svg" "svg/gitea-forgejo.svg"];
     pngIcons = {

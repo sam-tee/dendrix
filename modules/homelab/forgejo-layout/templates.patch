@@ -187,3 +187,106 @@
 +{{if and .TreeNames .ReadmeExist (or .IsMarkup .IsPlainText)}}
  	{{template "repo/view_file" .}}
  {{end}}
+--- a/user/overview/header.tmpl
++++ b/user/overview/header.tmpl
+@@ -12,7 +12,8 @@
+ 			{{end}}
+ 			<span hidden test-name="repository-count">{{.RepoCount}}</span>
+ 		</a>
+-		{{if or .ContextUser.IsIndividual .CanReadProjects}}
++		{{if not .ContextUser.IsIndividual}}
++		{{if .CanReadProjects}}
+ 		<a href="{{.ContextUser.HomeLink}}/-/projects" class="{{if .PageIsViewProjects}}active {{end}}item">
+ 			{{svg "octicon-project-symlink"}} {{ctx.Locale.Tr "user.projects"}}
+ 			{{if .ProjectCount}}
+@@ -21,7 +22,7 @@
+ 			<span hidden test-name="project-count">{{.ProjectCount}}</span>
+ 		</a>
+ 		{{end}}
+-		{{if and .IsPackageEnabled (or .ContextUser.IsIndividual .CanReadPackages)}}
++		{{if and .IsPackageEnabled .CanReadPackages}}
+ 			<a href="{{.ContextUser.HomeLink}}/-/packages" class="{{if .IsPackagesPage}}active {{end}}item">
+ 				{{svg "octicon-package"}} {{ctx.Locale.Tr "packages.title"}}
+ 				{{if .PackageCount}}
+@@ -30,34 +31,18 @@
+ 				<span hidden test-name="package-count">{{.PackageCount}}</span>
+ 			</a>
+ 		{{end}}
+-		{{if and .IsRepoIndexerEnabled (or .ContextUser.IsIndividual .CanReadCode)}}
++		{{if and .IsRepoIndexerEnabled .CanReadCode}}
+ 			<a href="{{.ContextUser.HomeLink}}/-/code" class="{{if .IsCodePage}}active {{end}}item">
+ 				{{svg "octicon-code"}} {{ctx.Locale.Tr "user.code"}}
+ 			</a>
+ 		{{end}}
++		{{end}}
+ 		{{if .ContextUser.IsIndividual}}
+ 			{{if or (eq .TabName "activity") .IsAdmin (eq .SignedUserID .ContextUser.ID) (not .ContextUser.KeepActivityPrivate)}}
+ 				<a class="{{if eq .TabName "activity"}}active {{end}}item" href="{{.ContextUser.HomeLink}}?tab=activity">
+ 					{{svg "octicon-rss"}} {{ctx.Locale.Tr "user.activity"}}
+ 				</a>
+ 			{{end}}
+-			{{if and FederationEnabled (eq .SignedUserID .ContextUser.ID)}}
+-			<a class="{{if eq .TabName "feed"}}active {{end}}item" href="{{.ContextUser.HomeLink}}?tab=feed">
+-				{{svg "fediverse-small"}} {{ctx.Locale.Tr "user.activitypub_feed.feed"}}
+-			</a>
+-			{{end}}
+-			{{if not .DisableStars}}
+-			<a class="{{if eq .TabName "stars"}}active {{end}}item" href="{{.ContextUser.HomeLink}}?tab=stars">
+-				{{svg "octicon-star"}} {{ctx.Locale.Tr "user.starred"}}
+-				{{if .ContextUser.NumStars}}
+-					<div class="ui small label">{{.ContextUser.NumStars}}</div>
+-				{{end}}
+-			</a>
+-			{{else}}
+-			<a class="{{if eq .TabName "watching"}}active {{end}}item" href="{{.ContextUser.HomeLink}}?tab=watching">
+-				{{svg "octicon-eye"}} {{ctx.Locale.Tr "user.watched"}}
+-			</a>
+-			{{end}}
+ 		{{end}}
+ 	</div>
+ </overflow-menu>
+--- a/user/profile.tmpl
++++ b/user/profile.tmpl
+@@ -3,10 +3,7 @@
+ 	<div class="ui container">
+ 		{{template "base/alert" .}}
+ 		<div class="ui stackable grid">
+-			<div class="ui four wide column">
+-				{{template "shared/user/profile_big_avatar" .}}
+-			</div>
+-			<div class="ui twelve wide column tw-mb-4">
++			<div class="ui sixteen wide column tw-mb-4">
+ 				{{template "user/overview/header" .}}
+ 				{{if eq .TabName "activity"}}
+ 					{{if eq .SignedUserID .ContextUser.ID}}
+--- a/base/head_navbar.tmpl
++++ b/base/head_navbar.tmpl
+@@ -39,17 +39,9 @@
+ 				{{end}}
+ 			{{end}}
+ 			<a class="item{{if .PageIsExplore}} active{{end}}" {{if .PageIsExplore}}aria-current="page" {{end}}href="{{AppSubUrl}}/explore/repos">{{ctx.Locale.Tr "explore"}}</a>
+-		{{else if .IsLandingPageOrganizations}}
+-			<a class="item{{if .PageIsExplore}} active{{end}}" {{if .PageIsExplore}}aria-current="page" {{end}}href="{{AppSubUrl}}/explore/organizations">{{ctx.Locale.Tr "explore"}}</a>
+-		{{else}}
+-			<a class="item{{if .PageIsExplore}} active{{end}}" {{if .PageIsExplore}}aria-current="page" {{end}}href="{{AppSubUrl}}/explore/repos">{{ctx.Locale.Tr "explore"}}</a>
+ 		{{end}}
+ 
+ 		{{template "custom/extra_links" .}}
+-
+-		{{if not .IsSigned}}
+-			<a class="item" target="_blank" rel="noopener noreferrer" href="{{AppDocsURL "/"}}">{{ctx.Locale.Tr "help"}}</a>
+-		{{end}}
+ 	</div>
+ 
+ 	<!-- the full dropdown menus -->
+@@ -57,6 +49,10 @@
+ 		{{if .IsSigned}}
+ 			<form id="logout-user-action" action="{{AppSubUrl}}/user/logout" method="POST" class="tw-hidden"></form>
+ 		{{end}}
++		<button type="button" class="item theme-mode-toggle" aria-label="Dark mode">
++			<span class="theme-mode-label-light">Light</span>
++			<span class="theme-mode-label-dark">Dark</span>
++		</button>
+ 		{{if and .IsSigned .HideNavbarLinks}}
+ 			<details class="dropdown dir-rtl">
+ 				<summary data-tooltip-content="{{ctx.Locale.Tr "user_profile_and_more"}}">

@@ -46,6 +46,8 @@
         repository = {
           ENABLE_PUSH_CREATE_USER = true;
           ENABLE_PUSH_CREATE_ORG = true;
+          DISABLE_STARS = true;
+          DISABLE_FORKS = true;
         };
         "repository.signing" = {
           FORMAT = "ssh";

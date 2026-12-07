@@ -781,3 +781,19 @@
   font-size: 0.875rem;
   color: var(--repo-muted);
 }
+
+/* Light/dark toggle beside sign-in. Hidden unless theme-mode.js enabled it for the active theme. Labels show the current mode. */
+html:not([data-mode]) .theme-mode-toggle,
+html[data-mode="dark"] .theme-mode-toggle .theme-mode-label-light,
+html[data-mode="light"] .theme-mode-toggle .theme-mode-label-dark {
+  display: none !important;
+}
+
+#navbar .theme-mode-toggle {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}

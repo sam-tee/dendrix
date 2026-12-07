@@ -25,9 +25,12 @@
 		</div>
 		{{end}}
 		<ul class="repo-sidebar-stats">
+			{{if not $.DisableStars}}
 			<li><a class="muted" href="{{.RepoLink}}/stars">{{svg "octicon-star"}}<b>{{ctx.Locale.PrettyNumber .Repository.NumStars}}</b> {{ctx.Locale.Tr "repo.stars"}}</a></li>
-			<li><a class="muted" href="{{.RepoLink}}/watchers">{{svg "octicon-eye"}}<b>{{ctx.Locale.PrettyNumber .Repository.NumWatches}}</b> {{ctx.Locale.Tr "repo.watchers"}}</a></li>
+			{{end}}
+			{{if not $.DisableForks}}
 			<li><a class="muted" href="{{.RepoLink}}/forks">{{svg "octicon-repo-forked"}}<b>{{ctx.Locale.PrettyNumber .Repository.NumForks}}</b> {{ctx.Locale.Tr "repo.forks"}}</a></li>
+			{{end}}
 			{{$size := ctx.Locale.TrSize .Repository.Size}}
 			<li {{if .Repository.Size}}data-tooltip-content="{{.Repository.SizeDetailsString ctx.Locale}}"{{end}}>{{svg "octicon-database"}}<b>{{$size.PrettyNumber}}</b> {{$size.TranslatedUnit}}</li>
 		</ul>
