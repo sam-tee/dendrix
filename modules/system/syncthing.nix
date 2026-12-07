@@ -39,7 +39,13 @@
   };
 in {
   flake.modules = {
-    darwin.default = self.modules.generic.syncthing;
+    darwin.default = {pkgs, ...}: {
+      imports = [self.modules.generic.syncthing];
+      # The default fixup strips and ad-hoc re-signs the binaries, dropping
+      # upstream's Developer ID signature that the firewall and TCC key on.
+      environment.systemPackages = [(pkgs.syncthing-macos.overrideAttrs {dontFixup = true;})];
+      services.syncthing.executable = "/Applications/Nix Apps/Syncthing.app/Contents/Resources/syncthing/syncthing";
+    };
     generic.syncthing = {
       config,
       username,

@@ -773,6 +773,18 @@
         };
 
         package = mkPackageOption pkgs "syncthing" {};
+
+        executable = mkOption {
+          type = str;
+          default = getExe cfg.package;
+          defaultText = literalExpression "lib.getExe config.services.syncthing.package";
+          example = "/Applications/Nix Apps/Syncthing.app/Contents/Resources/syncthing/syncthing";
+          description = ''
+            Path of the syncthing binary the launchd daemon runs. Point it at a
+            signed binary outside the Nix store to give the application
+            firewall and TCC a stable identity for it.
+          '';
+        };
       };
     };
 
@@ -891,7 +903,7 @@
             })
             ++ cfg.extraFlags
           );
-        in "${getExe cfg.package} ${args}";
+        in "${escapeShellArg cfg.executable} ${args}";
 
         serviceConfig = {
           UserName = cfg.user;
