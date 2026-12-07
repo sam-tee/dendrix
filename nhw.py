@@ -12,6 +12,18 @@ from pathlib import Path
 REMOTE_TIMEOUT_SECONDS = 3600
 DARWIN_REMOTE_MKTEMP_TEMPLATE = "/tmp/nhw-flake.XXXXXX"
 DARWIN_REMOTE_TMP_PATTERN = re.compile(r"^/tmp/nhw-flake\.[A-Za-z0-9]+$")
+# Exit code the remote launcher script uses when neither nhw nor nh is on
+# PATH. Picked to avoid clashing with ssh (255), shells (126/127) and
+# signals (128+n).
+REMOTE_NO_NH_EXIT_CODE = 87
+
+
+class NhwError(Exception):
+    """A failure with a user-facing message; reported without a traceback."""
+
+    def __init__(self, message: str, exit_code: int = 1) -> None:
+        super().__init__(message)
+        self.exit_code = exit_code
 
 
 def _normalize_host(host: str | None) -> str:
@@ -78,10 +90,10 @@ def run(
     if remote:
         remote_host = ssh_target or host
         cmd.extend(["--build-host", remote_host, "--target-host", remote_host])
-    if update is True:
-        cmd.append("-u")
-    elif update is not None:
+    if isinstance(update, str):
         cmd.extend(["-U", update])
+    elif update:
+        cmd.append("-u")
     subprocess.run(cmd, env=custom_env, check=True)
 
 
@@ -99,7 +111,7 @@ def _mk_remote_temp_dir(ssh_target: str, ssh_opts: list[str]) -> str:
     lines = result.stdout.strip().splitlines()
     remote_tmp = lines[-1] if lines else ""
     if not DARWIN_REMOTE_TMP_PATTERN.match(remote_tmp):
-        raise ValueError(
+        raise NhwError(
             f"Refusing to use unexpected remote temp dir {remote_tmp!r} "
             f"from host {ssh_target!r}"
         )
@@ -127,6 +139,48 @@ def _rsync_flake_to_remote(
     subprocess.run(cmd, check=True, timeout=REMOTE_TIMEOUT_SECONDS)
 
 
+def _remote_darwin_script(
+    mode: str,
+    host: str,
+    ssh_target: str,
+    remote_tmp: str,
+    update: bool | str | None,
+) -> str:
+    """Build a POSIX sh script that runs the rebuild with whatever the Mac has.
+
+    Prefers the remote `nhw` (run in local mode, so it uses its own bundled
+    `nh`), then a bare `nh darwin`, and otherwise prints an error with the
+    remote PATH and exits with REMOTE_NO_NH_EXIT_CODE.
+    """
+    nhw_cmd = ["nhw", mode, "--flake", remote_tmp, "--host", host]
+    nh_cmd = ["nh", "darwin", mode, "-H", host]
+    if isinstance(update, str):
+        # `=` keeps an input name starting with `-` from parsing as a flag.
+        nhw_cmd.append(f"--update={update}")
+        nh_cmd.extend(["-U", update])
+    elif update:
+        nhw_cmd.append("--update")
+        nh_cmd.append("-u")
+    # The PATH is only known remotely, so the script prints the message itself.
+    missing_fmt = (
+        "Error: neither `nhw` nor `nh` found on PATH on %s "
+        "(non-interactive SSH PATH: %s). Install at least one of them on the "
+        "target, e.g. add nhw or nh to its system packages.\\n"
+    )
+    return "\n".join(
+        [
+            "if command -v nhw >/dev/null 2>&1; then",
+            f"  exec {shlex.join(nhw_cmd)}",
+            "elif command -v nh >/dev/null 2>&1; then",
+            f"  NH_FLAKE={shlex.quote(remote_tmp)}; export NH_FLAKE",
+            f"  exec {shlex.join(nh_cmd)}",
+            "fi",
+            shlex.join(["printf", missing_fmt, ssh_target]) + ' "$PATH" >&2',
+            f"exit {REMOTE_NO_NH_EXIT_CODE}",
+        ]
+    )
+
+
 def _run_remote_nh_darwin(
     mode: str,
     host: str,
@@ -135,26 +189,30 @@ def _run_remote_nh_darwin(
     update: bool | str | None,
     ssh_opts: list[str],
 ) -> None:
-    """Run `nh darwin <mode>` on the remote host against the staged flake."""
-    parts = [
-        f"NH_FLAKE={shlex.quote(remote_tmp)}",
-        "nh",
-        "darwin",
-        mode,
-        "-H",
-        shlex.quote(host),
-    ]
-    if update is True:
-        parts.append("-u")
-    elif update is not None:
-        parts.extend(["-U", shlex.quote(update)])
-    remote_cmd = " ".join(parts)
+    """Run the darwin rebuild on the remote host against the staged flake.
+
+    Detection and the rebuild happen in a single ssh round trip; see
+    _remote_darwin_script.
+    """
+    script = _remote_darwin_script(mode, host, ssh_target, remote_tmp, update)
+    # ssh hands the command to the remote login shell (often zsh), so wrap
+    # the script in `sh -c` to keep it POSIX.
+    remote_cmd = shlex.join(["sh", "-c", script])
     # -t allocates a tty so remote sudo can prompt if needed.
-    subprocess.run(
+    result = subprocess.run(
         ["ssh", "-t", *ssh_opts, ssh_target, remote_cmd],
-        check=True,
+        check=False,
         timeout=REMOTE_TIMEOUT_SECONDS,
     )
+    if result.returncode == REMOTE_NO_NH_EXIT_CODE:
+        # The remote script has already printed the details.
+        raise NhwError(f"no usable nhw or nh on {ssh_target}", result.returncode)
+    if result.returncode != 0:
+        raise NhwError(
+            f"remote darwin {mode} on {ssh_target} failed "
+            f"(exit code {result.returncode})",
+            result.returncode if result.returncode > 0 else 1,
+        )
 
 
 def _cleanup_remote_temp_dir(
@@ -198,7 +256,7 @@ def run_darwin_remote(
     try:
         print(f"Syncing flake to {ssh_target}:{remote_tmp}/ ...", file=sys.stderr)
         _rsync_flake_to_remote(flake_path, ssh_target, remote_tmp, ssh_opts)
-        print(f"Running remote `nh darwin {mode}` on {ssh_target} ...", file=sys.stderr)
+        print(f"Running remote darwin {mode} on {ssh_target} ...", file=sys.stderr)
         _run_remote_nh_darwin(mode, host, ssh_target, remote_tmp, update, ssh_opts)
     finally:
         print(f"Cleaning up {ssh_target}:{remote_tmp} ...", file=sys.stderr)
@@ -239,8 +297,7 @@ def parse_flake(flake_url: Path | str) -> dict[str, str]:
         result = subprocess.run(
             ["nix", "eval", "--impure", "--json", "--expr", configs_expr],
             text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             check=True,
         )
     except subprocess.CalledProcessError as exc:
@@ -253,7 +310,9 @@ def parse_flake(flake_url: Path | str) -> dict[str, str]:
     try:
         configs = json.loads(result.stdout)
     except json.JSONDecodeError as exc:
-        print(f"Error: could not parse `nix eval` output as JSON: {exc}", file=sys.stderr)
+        print(
+            f"Error: could not parse `nix eval` output as JSON: {exc}", file=sys.stderr
+        )
         sys.exit(1)
     output: dict[str, str] = {}
     for host in configs.get("nixos", []):
@@ -269,7 +328,35 @@ def print_version():
     subprocess.run(["nh", "--version"], check=True)
 
 
+def _format_cmd(cmd: object) -> str:
+    if isinstance(cmd, (list, tuple)):
+        return shlex.join(str(part) for part in cmd)
+    return str(cmd)
+
+
 def main():
+    try:
+        _main()
+    except NhwError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(exc.exit_code)
+    except subprocess.CalledProcessError as exc:
+        print(
+            f"Error: `{_format_cmd(exc.cmd)}` failed with exit code {exc.returncode}",
+            file=sys.stderr,
+        )
+        sys.exit(exc.returncode if exc.returncode > 0 else 1)
+    except subprocess.TimeoutExpired as exc:
+        print(
+            f"Error: `{_format_cmd(exc.cmd)}` timed out after {exc.timeout:g}s",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+def _main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "mode",
