@@ -4,7 +4,7 @@
   ...
 }: let
   inherit (self) domain tailnet;
-  inherit (lib) elem filterAttrs mapAttrs' mkTsIp nameValuePair;
+  inherit (lib) elem filter filterAttrs mapAttrs mapAttrs' mkTsIp nameValuePair;
   devices =
     self.hosts
     |> filterAttrs (_: value: (value.syncID or "") != "")
@@ -60,7 +60,10 @@ in {
         };
       inherit (attrs) group user dataDir machineIP;
       inherit (config.networking) hostName;
-      folders = allFolders |> filterAttrs (_: v: elem hostName v.devices);
+      folders =
+        allFolders
+        |> filterAttrs (_: v: elem hostName v.devices)
+        |> mapAttrs (_: folder: folder // {devices = filter (d: devices ? ${d} || !(self.hosts ? ${d})) folder.devices;});
     in {
       sops.secrets."syncPwd".owner = user;
       services.syncthing = {
