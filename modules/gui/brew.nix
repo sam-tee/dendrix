@@ -29,7 +29,10 @@
         export HOMEBREW_REPOSITORY="${brewPrefix.library}/.homebrew-is-managed-by-nix"
         fpath[1,0]="${prefix}/share/zsh/site-functions"
         export FPATH
-        export PATH="${prefix}/bin:${prefix}/sbin''${PATH+:$PATH}"
+        # skipped when inherited so nested shells (e.g. `nd`) keep the dev shell's tools ahead of brew
+        if (( ! ''${path[(Ie)${prefix}/bin]} )); then
+          export PATH="${prefix}/bin:${prefix}/sbin''${PATH+:$PATH}"
+        fi
         [ -z "''${MANPATH-}" ] || { export MANPATH="''${MANPATH%"''${MANPATH##*[!:]}"}"; export MANPATH=":''${MANPATH#"''${MANPATH%%[!:]*}"}"; }
         export INFOPATH="${prefix}/share/info:''${INFOPATH:-}"
       '';

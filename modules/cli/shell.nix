@@ -3,15 +3,17 @@
   self,
   ...
 }: let
-  inherit (lib) escapeShellArg filterAttrs mapAttrsToList mkAfter mkBefore mkDefault mkMerge;
+  inherit (lib) escapeShellArg filterAttrs getExe mapAttrsToList mkAfter mkBefore mkDefault mkMerge;
 in {
   flake.modules = {
     generic.zsh = {
       config,
       pkgs,
+      username,
       ...
     }: let
       inherit (config.xdg.dirs) cacheDir configDir dataDir stateDir;
+      userShell = getExe config.users.users.${username}.shell;
       zdotDir = "${configDir}/zsh";
       shellAliases = {
         "l" = "eza --icons auto -l --group-directories-first";
@@ -129,6 +131,10 @@ in {
               fi
               local pkg="$1"; shift
               nix run "nixpkgs#$pkg" "$@"
+            }
+            # nix develop exports SHELL as its own bash, which tools that spawn $SHELL would pick up
+            nd() {
+              nix develop "$@" --command env SHELL=${userShell} ${userShell}
             }
             bindkey ' ' magic-space
             zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
