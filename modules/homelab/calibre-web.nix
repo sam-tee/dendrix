@@ -17,5 +17,9 @@
       };
     };
     systemd.services.calibre-web.waitForTailscaleIP = true;
+    # Temporary: nixpkgs-unstable marks flask-wtf 1.3.0 broken with wtforms
+    # 3.2.1 although it builds fine. Drop once NixOS/nixpkgs#599876 reaches
+    # nixpkgs-unstable and the lock has been updated past it.
+    nixpkgs.config.problems.handlers.flask-wtf.broken = "warn";
   };
 }
