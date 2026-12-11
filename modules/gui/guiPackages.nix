@@ -41,6 +41,7 @@
         environment.systemPackages = with pkgs; [
           discord
           iina
+          libreoffice-bin
           skimpdf
           spotify
         ];
