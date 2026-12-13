@@ -143,6 +143,9 @@ in {
             if [[ -f "${pkgs.fzf}/share/fzf/key-bindings.zsh" ]]; then
               builtin source "${pkgs.fzf}/share/fzf/key-bindings.zsh"
             fi
+            if [[ -f "${pkgs.fzf}/share/fzf/completion.zsh" ]]; then
+              builtin source "${pkgs.fzf}/share/fzf/completion.zsh"
+            fi
             md() {
               if [ "$#" -eq 0 ]; then
                 echo "Usage: md <dir>..." >&2
