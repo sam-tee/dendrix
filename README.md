@@ -53,7 +53,8 @@ when defined.
   `modules/configurations.nix`, `modules/packages/`: nix settings
   (substituters, remote builders) and cache config, hjem, flake plumbing,
   host-to-configuration wiring, and extra packages (per-system configs,
-  script flake passthrough, `t3code` slim builds).
+  script flake passthrough, `t3code-{stable,unstable}` overlay packages of the official
+  signed releases and nightlies).
 - Script flakes: the Python tools (`nhw`, `deploy-py`,
   `nixpkgs-pr-tracker`, `sports-ntfy`, `cliproxy-usage-ntfy`) each have their
   own repo on git.samtee.party with a flake exporting the package, an overlay

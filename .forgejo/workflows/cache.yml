@@ -28,10 +28,16 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: nix flake update
 
-      - name: Update T3 Code nightly
+      - name: Update T3 Code
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
-        run: nix shell nixpkgs#jq --command bash scripts/update-t3code-nightly.sh --repo "${{ github.workspace }}"
+        # Each channel rolls back on its own failure, so try both before failing.
+        run: |
+          status=0
+          for channel in stable unstable; do
+            nix shell nixpkgs#jq --command bash scripts/update-t3code.sh --channel "$channel" --repo "${{ github.workspace }}" || status=1
+          done
+          exit "$status"
 
       - name: Configure Attic
         run: |
@@ -60,19 +66,19 @@ jobs:
             git push
           fi
 
-      - name: Commit lock file and nightly bump
+      - name: Commit lock file and t3code bumps
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           set -eu
 
-          if git diff --quiet -- flake.lock modules/packages/t3code-nightly.nix; then
+          if git diff --quiet -- flake.lock modules/packages/t3code/sources-stable.json modules/packages/t3code/sources-unstable.json; then
             exit 0
           fi
 
           git config user.name "forgejo-actions"
           git config user.email "forgejo-actions@samtee.party"
-          git add flake.lock modules/packages/t3code-nightly.nix
-          git commit -m "chore: update flake lock and t3code nightly"
+          git add flake.lock modules/packages/t3code/sources-stable.json modules/packages/t3code/sources-unstable.json
+          git commit -m "chore: update flake lock and t3code"
           git push
 
       - name: Release to servers

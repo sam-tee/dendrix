@@ -104,7 +104,7 @@
               {app = "${config.programs.helium.package}/Applications/Helium.app";}
               {app = "${pkgs.zed-editor}/Applications/Zed.app";}
               {app = "${pkgs.ghostty-bin}/Applications/Ghostty.app";}
-              {app = "${pkgs.t3code}/Applications/T3 Code (Beta).app";}
+              {app = config.programs.t3code.appBundle;}
               {app = "${pkgs.spotify}/Applications/Spotify.app";}
             ];
           };

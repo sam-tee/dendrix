@@ -7,7 +7,7 @@
     username,
     ...
   }: let
-    inherit (lib) attrNames concatMap concatMapAttrsStringSep escapeShellArg escapeShellArgs filterAttrs functionArgs genAttrs getExe' hasPrefix literalExpression makeBinPath mkEnableOption mkIf mkMerge mkOption mkOrder optional optionalAttrs platformFromOptions;
+    inherit (lib) attrNames concatMap concatMapAttrsStringSep escapeShellArg escapeShellArgs filterAttrs functionArgs genAttrs getExe' hasPrefix intersectAttrs literalExpression makeBinPath mkEnableOption mkIf mkMerge mkOption mkOrder optional optionalAttrs platformFromOptions;
     inherit (lib.types) attrsOf bool enum listOf nullOr package path port str;
 
     cfg = config.programs.t3code;
@@ -31,12 +31,12 @@
     inherit (platformFromOptions options) isDarwin isLinux;
 
     extraFlags = pkgs:
-      functionArgs pkgs.t3code.override
+      functionArgs pkgs.t3code-stable.override
       |> attrNames
       |> builtins.filter (hasPrefix "enable");
     # Upstream only puts extras on the wrapper's PATH; mirror its flag -> package
     # mapping so enabled extras are also installed system-wide. Flags missing
-    # here (e.g. enableResourceMonitor, a sidecar) install nothing extra.
+    # here install nothing extra.
     extraPackages = with pkgs; {
       enableAzureDevOps = [(azure-cli.withExtensions [azure-cli-extensions.azure-devops])];
       enableBitbucket = [bitbucket-cli];
@@ -56,15 +56,44 @@
 
       package = mkOption {
         type = nullOr package;
-        default = pkgs.t3code.override (
-          filterAttrs (_: enable: enable != null) cfg.extras
-        );
-        defaultText = literalExpression "pkgs.t3code.override programs.t3code.extras";
+        default = pkgs.t3code-stable;
+        defaultText = literalExpression "pkgs.t3code-stable";
+        example = literalExpression "pkgs.t3code-unstable";
         description = ''
-          T3 Code package to install. Defaults to `pkgs.t3code` overridden with
-          {option}`programs.t3code.extras`. Null installs nothing (e.g. when the
-          app comes from a Homebrew cask) while still managing settings.
+          T3 Code package to install: `pkgs.t3code-stable` (latest upstream
+          release), `pkgs.t3code-unstable` (latest nightly) or nixpkgs'
+          `pkgs.t3code`. {option}`programs.t3code.extras` are applied on top,
+          giving {option}`programs.t3code.finalPackage`. Null installs nothing
+          (e.g. when the app comes from a Homebrew cask) while still managing
+          settings.
         '';
+      };
+
+      finalPackage = mkOption {
+        type = nullOr package;
+        readOnly = true;
+        default =
+          if cfg.package != null && cfg.package ? override
+          then
+            cfg.package.override (
+              filterAttrs (_: enable: enable != null) cfg.extras
+              |> intersectAttrs (functionArgs cfg.package.override)
+            )
+          else cfg.package;
+        defaultText = literalExpression "programs.t3code.package.override programs.t3code.extras";
+        description = "{option}`programs.t3code.package` with {option}`programs.t3code.extras` applied; this is what gets installed and run.";
+      };
+
+      appBundle = mkOption {
+        type = nullOr str;
+        readOnly = true;
+        default =
+          if cfg.finalPackage == null
+          then null
+          # nixpkgs' t3code has no appName passthru; its bundle uses this name.
+          else "${cfg.finalPackage}/Applications/${cfg.finalPackage.appName or "T3 Code (Beta)"}.app";
+        defaultText = literalExpression ''"''${programs.t3code.finalPackage}/Applications/<app name>.app"'';
+        description = "Path of the macOS app bundle in {option}`programs.t3code.finalPackage`, e.g. for dock entries.";
       };
 
       extras = genAttrs (extraFlags pkgs) (flag:
@@ -215,12 +244,12 @@
       {
         assertions = [
           {
-            assertion = svc.enable -> isLinux && cfg.package != null;
+            assertion = svc.enable -> isLinux && cfg.finalPackage != null;
             message = "programs.t3code.service.enable is NixOS-only and requires programs.t3code.package to be set.";
           }
         ];
         environment.systemPackages =
-          optional (cfg.package != null) cfg.package
+          optional (cfg.finalPackage != null) cfg.finalPackage
           ++ (cfg.extras
             |> filterAttrs (_: enable: enable == true)
             |> attrNames
@@ -267,7 +296,7 @@
             User = cfg.user;
             WorkingDirectory = svc.workingDirectory;
             ExecStart = escapeShellArgs ([
-                (getExe' cfg.package "t3")
+                (getExe' cfg.finalPackage "t3")
                 "serve"
                 "--host"
                 svc.host
@@ -289,7 +318,10 @@
             || echo "warning: failed to install t3code secrets" >&2
         '');
         launchd.user.agents.t3code-env = {
-          command = "/bin/launchctl setenv T3CODE_HOME ${cfg.home}";
+          script =
+            {T3CODE_HOME = cfg.home;}
+            // optionalAttrs (cfg.finalPackage != null) (cfg.finalPackage.environment or {})
+            |> concatMapAttrsStringSep "\n" (name: value: "/bin/launchctl setenv ${name} ${escapeShellArg value}");
           serviceConfig.RunAtLoad = true;
         };
       })
