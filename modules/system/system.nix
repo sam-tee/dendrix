@@ -74,7 +74,9 @@
             AutoHide = true;
             EnableStandardClickToShowDesktop = false;
             EnableTiledWindowMargins = false;
-            EnableTilingByEdgeDrag = true;
+            EnableTilingByEdgeDrag = false;
+            EnableTilingOptionAccelerator = false;
+            EnableTopTilingByEdgeDrag = false;
             GloballyEnabled = false;
             HideDesktop = true;
             StageManagerHideWidgets = true;
