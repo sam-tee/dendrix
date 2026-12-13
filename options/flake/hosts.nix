@@ -53,6 +53,11 @@ in {
           default = "0.0.0.0";
           description = "Tailscale IP of the host - used to bind services to. The default binds services on all interfaces, for hosts without a fixed Tailscale IP.";
         };
+        publicIP = mkOption {
+          type = nullOr str;
+          default = null;
+          description = "Public IPv4 address of a host reachable from the internet. Public DNS records for services behind this host's Caddy point here.";
+        };
         modules = mkOption {
           type = listOf str;
           default = [];

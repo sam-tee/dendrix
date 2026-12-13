@@ -35,7 +35,7 @@ when defined.
   `flake/` (`flake.hosts`, `darwinConfigurations`), `nixos/`, `darwin/`
   (ports of nixpkgs NixOS modules), `generic/` (both) and `hjem/`.
 - `vars/`: flake-wide registries — `homelab.nix` (`flake.services`
-  placements via `mkService`, plus `domain`/`tailnet`) and `cosmetic.nix`
+  placements via `mkService`, plus `domains`/`tailnet`) and `cosmetic.nix`
   (theme, fonts, cursor).
 - `modules/homelab/`: homelab service modules (`flake.modules.nixos.<name>`),
   auto-imported for the matching host by the `default` module in `mapServerModules.nix`;
@@ -57,7 +57,7 @@ when defined.
   signed releases and nightlies).
 - Script flakes: the Python tools (`nhw`, `deploy-py`,
   `nixpkgs-pr-tracker`, `sports-ntfy`, `cliproxy-usage-ntfy`) each have their
-  own repo on git.samtee.party with a flake exporting the package, an overlay
+  own repo on git.samtee.uk with a flake exporting the package, an overlay
   and, for services, `nixosModules.default`. They are flake inputs here,
   re-exported in `modules/packages/scripts.nix`, and their modules are
   imported by the matching `modules/homelab/<name>.nix`. Push changes to the

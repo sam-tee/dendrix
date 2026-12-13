@@ -1,8 +1,9 @@
 {self, ...}: {
   flake.modules.nixos.share = {config, ...}: let
     inherit (config.homelab) dataDir group user;
-    inherit (self.services.share) fqdn;
+    inherit (self.services.share) fqdn zone;
     shareRoot = "${dataDir}/share";
+    siteRoot = "${dataDir}/www";
   in {
     systemd.tmpfiles.rules = [
       "d ${shareRoot} 0755 ${user} ${group} - -"
@@ -12,11 +13,18 @@
       enable = true;
       inherit group user;
       virtualHosts."${fqdn}" = {
-        useACMEHost = self.domain;
+        useACMEHost = self.domains.${zone};
+        # Shared pages link the site's favicon, but the site itself is tailnet-only.
         extraConfig = ''
           encode zstd gzip
-          root * ${shareRoot}
-          file_server
+          handle /favicon.svg {
+            root * ${siteRoot}
+            file_server
+          }
+          handle {
+            root * ${shareRoot}
+            file_server
+          }
         '';
       };
     };

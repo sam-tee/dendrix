@@ -47,6 +47,13 @@
           statix check "$src"
           touch $out
         '';
+      dns =
+        pkgs.runCommand "dns-check" {
+          nativeBuildInputs = [pkgs.dnscontrol];
+        } ''
+          HOME=$TMPDIR dnscontrol check --config ${pkgs.writeText "dnsconfig.js" self.dns.dnscontrol}
+          touch $out
+        '';
       deadnix =
         pkgs.runCommand "deadnix-check" {
           src = self;

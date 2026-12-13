@@ -3,8 +3,7 @@
   lib,
   ...
 }: let
-  inherit (self) domain tailnet;
-  inherit (lib) elem filter filterAttrs mapAttrs mapAttrs' mkTsIp nameValuePair;
+  inherit (lib) elem filter filterAttrs mapAttrs;
   devices =
     self.hosts
     |> filterAttrs (_: value: (value.syncID or "") != "")
@@ -56,9 +55,8 @@ in {
           user = username;
           group = "media";
           dataDir = config.users.users.${username}.home;
-          machineIP = mkTsIp hostName;
         };
-      inherit (attrs) group user dataDir machineIP;
+      inherit (attrs) group user dataDir;
       inherit (config.networking) hostName;
       folders =
         allFolders
@@ -66,33 +64,23 @@ in {
         |> mapAttrs (_: folder: folder // {devices = filter (d: devices ? ${d} || !(self.hosts ? ${d})) folder.devices;});
     in {
       sops.secrets."syncPwd".owner = user;
+      tailnetServe.syncthing.port = 8384;
       services.syncthing = {
         enable = true;
         inherit user group dataDir;
-        guiAddress = "${machineIP}:8384";
+        guiAddress = "127.0.0.1:8384";
         guiPasswordFile = config.sops.secrets."syncPwd".path;
         settings = {
-          gui.user = "sam";
+          gui = {
+            user = "sam";
+            # tailscale serve forwards the tailnet Host header, which the
+            # localhost-only GUI otherwise rejects; the GUI password still applies.
+            insecureSkipHostcheck = true;
+          };
           inherit devices folders;
         };
       };
     };
-    nixos = {
-      default = {
-        imports = [self.modules.generic.syncthing];
-        systemd.services.syncthing.waitForTailscaleIP = true;
-      };
-      caddy = _: {
-        services.caddy.virtualHosts =
-          devices
-          |> mapAttrs' (hostname: _:
-            nameValuePair "${hostname}.${domain}" {
-              useACMEHost = domain;
-              extraConfig = ''
-                reverse_proxy http://${hostname}.${tailnet}:8384
-              '';
-            });
-      };
-    };
+    nixos.default.imports = [self.modules.generic.syncthing];
   };
 }

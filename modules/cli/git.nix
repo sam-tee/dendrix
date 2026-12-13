@@ -48,9 +48,11 @@
               signingKey = "${homeDir}/.ssh/keys/git-sign.pub";
             };
           };
+          # Commits Forgejo signed before moving to the professional domain
+          # carry its old noreply address.
           "git/allowed_signers".text = ''
             sam.tee4@proton.me ${self.hosts.git-sign.pubKey}
-            noreply@${self.services.forgejo.fqdn} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFLB5k+kDMRyEe/NUsEQLRW9UByATrZXkru8S4DKbsdL
+            noreply@${self.services.forgejo.fqdn},noreply@git.${self.domains.private} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFLB5k+kDMRyEe/NUsEQLRW9UByATrZXkru8S4DKbsdL
           '';
           "git/ignore".text = ''
             .direnv/

@@ -1,13 +1,17 @@
 {self, ...}: rec {
-  mkGenericService = isPublic: host: port: subdomain: {
-    inherit port host subdomain;
+  mkGenericService = zone: host: port: subdomain: let
+    domain = self.domains.${zone};
+  in {
+    inherit port host subdomain zone;
     probePath = "/";
-    tailnetOnly = !isPublic;
+    proxied = zone == "public";
+    upstream = "http://${host}.${self.tailnet}:${toString port}";
     fqdn =
       if subdomain == ""
-      then self.domain
-      else "${subdomain}.${self.domain}";
+      then domain
+      else "${subdomain}.${domain}";
   };
-  mkService = mkGenericService false;
-  mkPublicService = mkGenericService true;
+  mkService = mkGenericService "private";
+  mkPublicService = mkGenericService "public";
+  mkProfessionalService = mkGenericService "professional";
 }

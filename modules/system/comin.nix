@@ -49,7 +49,9 @@
       remotes = [
         {
           name = "origin";
-          url = "https://${self.services.forgejo.fqdn}/sam-tee/dendrix.git";
+          # Straight to Forgejo over the tailnet, so a broken DNS record, cert
+          # or Caddy config can't stop hosts pulling the deploy that fixes it.
+          url = "${self.services.forgejo.upstream}/sam-tee/dendrix.git";
           branches.main.name = "deploy";
         }
       ];

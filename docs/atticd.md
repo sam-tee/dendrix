@@ -3,7 +3,7 @@
 On every push (and on a schedule), the `cache` workflow builds all Linux
 packages (`flake .#packages` for `x86_64-linux` and `aarch64-linux`) with
 `nix-fast-build` and pushes them to the `dendrix` Attic cache. All clients
-already use `https://cache.samtee.party/dendrix` as a substituter
+already use `https://cache.samt.ee/dendrix` as a substituter
 (see `modules/nix.nix`).
 
 To set up the cache server from scratch, add the SOPS secret `atticd-env`
@@ -29,7 +29,7 @@ sudo atticd-atticadm make-token --sub sam --validity 1y --pull dendrix
 Then log in and use the cache:
 
 ```sh
-attic login --set-default dendrix https://cache.samtee.party "$TOKEN"
+attic login --set-default dendrix https://cache.samt.ee "$TOKEN"
 attic use dendrix
 ```
 

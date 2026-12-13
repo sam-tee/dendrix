@@ -1,4 +1,4 @@
-{
+{self, ...}: {
   flake.modules.nixos.forgejo-actions = {
     config,
     pkgs,
@@ -16,7 +16,9 @@
       instances.default = {
         enable = true;
         settings.server.connections.default = {
-          url = cfg.settings.server.ROOT_URL;
+          # Over the tailnet rather than ROOT_URL, so CI can still release a fix
+          # when the public name, its cert or Caddy is broken.
+          url = self.services.forgejo.upstream;
           uuid = "684bbd79-0b82-4d37-b628-80ed3a4b2ee4";
         };
         secrets.server.connections.default.token_url = config.sops.secrets."forgejo/tokenFile".path;

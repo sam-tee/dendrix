@@ -25,6 +25,13 @@ when defined. All hosts are accessible via ssh thorugh tailscale.
 See [services.md](docs/services.md) for the full list of services and the
 ports, hosts and subdomains they run on, generated from `vars/homelab.nix`.
 To add a service, add entry to the registry and add module to `modules/homelab/<name>`.
+Pick its domain with `mkService` (`samtee.party`, tailnet-only),
+`mkPublicService` (`samt.ee`) or `mkProfessionalService` (`samtee.uk`); any
+Caddy vhost under `samtee.party` aborts non-tailnet requests by default.
+Cloudflare DNS for all three zones is generated in `vars/dns.nix` from the
+registry and pushed by the `dns-sync` unit on oracle when it changes. It owns
+each zone fully, so records not tied to a service (email, the website) must
+be declared there or they get deleted.
 The module will be auto-imported to the host. Option sets should be defined in
 `options/<class>/<name>`.
 

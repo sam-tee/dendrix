@@ -42,7 +42,7 @@ in {
             keep-going = true;
             warn-dirty = false;
             builders-use-substitutes = true;
-            extra-substituters = ["https://cache.${self.domain}/dendrix"];
+            extra-substituters = ["https://${self.services.atticd.fqdn}/dendrix"];
             extra-trusted-public-keys = ["dendrix:lYCtmFj4pkP8VyJq0LryToQfVAXpMcRou8wPFKOw2xI="];
             narinfo-cache-positive-ttl = 3 * 24 * 60 * 60;
             flake-registry = "";

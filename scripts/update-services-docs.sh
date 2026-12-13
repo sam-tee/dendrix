@@ -17,12 +17,16 @@ nix eval --raw "$repo#services" --apply '
   s: builtins.concatStringsSep "\n" (builtins.concatMap (n: let
     v = s.${n};
   in [
-    "${n}|${if v.host == "" then "-" else v.host}|${if v.port == 0 then "-" else toString v.port}|${if v.subdomain == "" then "-" else v.subdomain}"
+    "${n}|${if v.host == "" then "-" else v.host}|${if v.port == 0 then "-" else toString v.port}|${if v.subdomain == "" then "-" else v.subdomain}|${v.zone}"
   ]) (builtins.sort builtins.lessThan (builtins.attrNames s)))
 ' > "$rows"
 
+zones="$(nix eval --raw "$repo#domains" --apply '
+  d: builtins.concatStringsSep "\n" (map (z: "- `${z}`: `${d.${z}}`") (builtins.attrNames d))
+')"
+
 # Render the centered markdown table.
-awk -F'|' -v hdr="Service|Machine|Port|Subdomain" '
+awk -F'|' -v hdr="Service|Machine|Port|Subdomain|Zone" '
   BEGIN {
     n = split(hdr, header, "|")
     for (i = 1; i <= n; i++) width[i] = length(header[i])
@@ -62,6 +66,7 @@ awk -F'|' -v hdr="Service|Machine|Port|Subdomain" '
 # Canonical copy under docs/; README.md and AGENTS.md link here.
 {
   printf '# Services\n\nAuto-generated mirror — do not edit by hand. Source of truth: `flake.services` in `vars/homelab.nix` (via `scripts/update-services-docs.sh`).\n\n'
+  printf 'Zones (from `flake.domains`); Caddy aborts non-tailnet requests for `private` names, except the old Forgejo name, which redirects:\n\n%s\n\n' "$zones"
   cat "$table"
 } > "$doc"
 

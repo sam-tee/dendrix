@@ -17,12 +17,18 @@ jobs:
   build-and-cache:
     runs-on: native
     env:
-      ATTIC_ENDPOINT: https://cache.samtee.party/
+      # Direct over the tailnet (the runner is on oracle), so pushes don't
+      # depend on public DNS, certs or Caddy.
+      ATTIC_ENDPOINT: http://oracle.scylla-goblin.ts.net:27702/
       ATTIC_CACHE: dendrix
       ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Clone and push (including the deploy release) over the tailnet, so
+          # releasing doesn't depend on the public Forgejo name working.
+          github-server-url: http://oracle.scylla-goblin.ts.net:3000
 
       - name: Update flake lock
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

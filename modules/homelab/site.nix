@@ -12,7 +12,7 @@
       enable = true;
       inherit group user;
       virtualHosts."${fqdn}" = {
-        useACMEHost = self.domain;
+        useACMEHost = self.domains.private;
         extraConfig = ''
           encode zstd gzip
           root * ${wwwRoot}

@@ -8,7 +8,7 @@
       mode = "0440";
     };
     homelab.email = {
-      from = "noreply@${self.domain}";
+      from = "noreply@${self.domains.private}";
       to = "sam.tee4@proton.me";
       host = "smtp-relay.brevo.com";
       user = "9fb25b001@smtp-brevo.com";

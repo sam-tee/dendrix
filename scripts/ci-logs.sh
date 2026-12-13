@@ -10,7 +10,7 @@
 # dir, then the macOS Application Support dir).
 set -euo pipefail
 
-FORGEJO_URL="${FORGEJO_URL:-https://git.samtee.party}"
+FORGEJO_URL="${FORGEJO_URL:-https://git.samtee.uk}"
 REPO="${FORGEJO_REPO:-sam-tee/dendrix}"
 API="$FORGEJO_URL/api/v1/repos/$REPO/actions"
 

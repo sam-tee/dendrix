@@ -1,13 +1,17 @@
 {lib, ...}: let
-  inherit (lib) mkPublicService mkService;
+  inherit (lib) mkProfessionalService mkPublicService mkService;
 in {
   flake = {
-    domain = "samtee.party";
+    domains = {
+      private = "samtee.party";
+      public = "samt.ee";
+      professional = "samtee.uk";
+    };
     tailnet = "scylla-goblin.ts.net";
     services = {
       alertmanager = mkService "duet" 9093 "alerts";
       anki = mkService "oracle" 27701 "anki";
-      atticd = mkPublicService "oracle" 27702 "cache";
+      atticd = mkPublicService "oracle" 27702 "cache" // {proxied = false;};
       atuin = mkService "oracle" 8888 "atuin";
       audiobookshelf = mkService "" 8000 "audio";
       backup = mkService "duet" 0 "";
@@ -17,7 +21,8 @@ in {
       cliproxyapi = mkService "u410" 8037 "ai";
       cliproxy-usage-ntfy = mkService "u410" 0 "";
       copyparty = mkService "u410" 3210 "files";
-      forgejo = mkPublicService "oracle" 3000 "git";
+      dns = mkService "oracle" 0 "";
+      forgejo = mkProfessionalService "oracle" 3000 "git";
       grafana = mkService "duet" 3030 "grafana";
       home-assistant = mkService "u410" 8123 "ha";
       immich = mkPublicService "u410" 2283 "photos";
@@ -35,12 +40,12 @@ in {
       radarr = mkService "u410" 7878 "radarr";
       searchix = mkService "oracle" 51313 "searchix";
       seerr = mkService "" 5055 "seerr";
-      share = mkService "oracle" 0 "share";
+      share = mkPublicService "oracle" 0 "share";
       site = mkService "oracle" 0 "";
       slskd = mkService "u410" 5030 "slskd";
       sonarr = mkService "u410" 8989 "sonarr";
       sports-ntfy = mkPublicService "oracle" 0 "";
-      t3 = mkService "oracle" 3773 "t3";
+      t3 = mkService "oracle" 3773 "t3" // {upstream = "http://127.0.0.1:3773";};
       vaultwarden = mkService "oracle" 8222 "vault";
     };
   };

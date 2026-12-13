@@ -101,7 +101,7 @@ deploys.
 
 ## CI runs and logs (Forgejo Actions):
 
-CI runs on `git.samtee.party` (not GitHub, so `gh` does not work):
+CI runs on `git.samtee.uk` (not GitHub, so `gh` does not work):
 
 - `.forgejo/workflows/check.yml` runs on pull requests: `nix flake check`
   and a build of all Linux packages and systems, without pushing to the
