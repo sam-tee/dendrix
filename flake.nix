@@ -1,11 +1,11 @@
 {
   inputs = {
     aeroswipe = {
-      url = "git+https://git.samtee.party/sam-tee/aeroswipe.git";
+      url = "git+https://git.samtee.uk/sam-tee/aeroswipe.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     cliproxy-usage-ntfy = {
-      url = "git+https://git.samtee.party/sam-tee/cliproxy-usage-ntfy.git";
+      url = "git+https://git.samtee.uk/sam-tee/cliproxy-usage-ntfy.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     comin = {
@@ -20,7 +20,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     deploy-py = {
-      url = "git+https://git.samtee.party/sam-tee/deploy-py.git";
+      url = "git+https://git.samtee.uk/sam-tee/deploy-py.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
@@ -52,15 +52,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mac-utils = {
-      url = "git+https://git.samtee.party/sam-tee/mac-utils.git";
+      url = "git+https://git.samtee.uk/sam-tee/mac-utils.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mobile-nixos = {
-      url = "git+https://git.samtee.party/sam-tee/mobile.git";
+      url = "git+https://git.samtee.uk/sam-tee/mobile.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nhw = {
-      url = "git+https://git.samtee.party/sam-tee/nhw.git";
+      url = "git+https://git.samtee.uk/sam-tee/nhw.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     niri-flake = {
@@ -79,7 +79,7 @@
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
     nixpkgs-pr-tracker = {
-      url = "git+https://git.samtee.party/sam-tee/nixpkgs-pr-tracker.git";
+      url = "git+https://git.samtee.uk/sam-tee/nixpkgs-pr-tracker.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixvim = {
@@ -95,11 +95,11 @@
       };
     };
     phonecam = {
-      url = "git+https://git.samtee.party/sam-tee/phonecamd.git";
+      url = "git+https://git.samtee.uk/sam-tee/phonecamd.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     searchix = {
-      url = "git+https://git.samtee.party/sam-tee/searchix.git";
+      url = "git+https://git.samtee.uk/sam-tee/searchix.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sops-nix = {
@@ -107,7 +107,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sports-ntfy = {
-      url = "git+https://git.samtee.party/sam-tee/sports-ntfy.git";
+      url = "git+https://git.samtee.uk/sam-tee/sports-ntfy.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

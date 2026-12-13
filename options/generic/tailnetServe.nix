@@ -5,7 +5,7 @@
     options,
     ...
   }: let
-    inherit (lib) getExe mapAttrs' mkIf mkMerge mkOption nameValuePair optionalAttrs platformFromOptions;
+    inherit (lib) attrNames filter getExe mapAttrs' mkIf mkMerge mkOption nameValuePair optionalAttrs platformFromOptions;
     inherit (lib.types) attrsOf port str submodule;
     inherit (platformFromOptions options) isDarwin isLinux;
     cfg = config.tailnetServe;
@@ -43,7 +43,11 @@
           in
             nameValuePair "tailscale-serve-${name}" {
               description = "Serve ${name} over HTTPS on the tailnet";
-              after = ["tailscaled.service" "tailscaled-autoconnect.service"];
+              # tailscaled rejects concurrent serve config writes (etag mismatch),
+              # so each unit waits for the ones sorted before it.
+              after =
+                ["tailscaled.service" "tailscaled-autoconnect.service"]
+                ++ (attrNames cfg |> filter (other: other < name) |> map (other: "tailscale-serve-${other}.service"));
               wants = ["tailscaled.service"];
               wantedBy = ["multi-user.target"];
               serviceConfig = {
