@@ -13,11 +13,11 @@
         "rev": "2bf19817dcf497d8125a6d7dcdec549f2834ca27",
         "revCount": 5,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/aeroswipe.git"
+        "url": "https://git.samtee.uk/Cuppa/aeroswipe.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/aeroswipe.git"
+        "url": "https://git.samtee.uk/Cuppa/aeroswipe.git"
       }
     },
     "brew-src": {
@@ -50,11 +50,11 @@
         "rev": "9387e3af94628efe531b3bcd42a5347884f34440",
         "revCount": 1,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/cliproxy-usage-ntfy.git"
+        "url": "https://git.samtee.uk/Cuppa/cliproxy-usage-ntfy.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/cliproxy-usage-ntfy.git"
+        "url": "https://git.samtee.uk/Cuppa/cliproxy-usage-ntfy.git"
       }
     },
     "comin": {
@@ -128,11 +128,11 @@
         "rev": "47e56e6f5ee5356a0dc4a009d9183fcb81829b0a",
         "revCount": 11,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/deploy-py.git"
+        "url": "https://git.samtee.uk/Cuppa/deploy-py.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/deploy-py.git"
+        "url": "https://git.samtee.uk/Cuppa/deploy-py.git"
       }
     },
     "disko": {
@@ -446,11 +446,11 @@
         "rev": "d097004f0d31664247c6e9b02c81ba2540f4fff7",
         "revCount": 12,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/mac-utils.git"
+        "url": "https://git.samtee.uk/Cuppa/mac-utils.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/mac-utils.git"
+        "url": "https://git.samtee.uk/Cuppa/mac-utils.git"
       }
     },
     "mobile-nixos": {
@@ -466,11 +466,11 @@
         "rev": "ec1f9c1f82ed2b8c74fafecd02ce09a87f0b049d",
         "revCount": 3247,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/mobile.git"
+        "url": "https://git.samtee.uk/Cuppa/mobile.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/mobile.git"
+        "url": "https://git.samtee.uk/Cuppa/mobile.git"
       }
     },
     "nhw": {
@@ -486,11 +486,11 @@
         "rev": "0d0ee6dfad77468368193b72b0d0a643923f4529",
         "revCount": 12,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/nhw.git"
+        "url": "https://git.samtee.uk/Cuppa/nhw.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/nhw.git"
+        "url": "https://git.samtee.uk/Cuppa/nhw.git"
       }
     },
     "niri-flake": {
@@ -607,11 +607,11 @@
         "rev": "3883383798d534da48bd5a9a59de517e6cdd7aab",
         "revCount": 9,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/nixpkgs-pr-tracker.git"
+        "url": "https://git.samtee.uk/Cuppa/nixpkgs-pr-tracker.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/nixpkgs-pr-tracker.git"
+        "url": "https://git.samtee.uk/Cuppa/nixpkgs-pr-tracker.git"
       }
     },
     "nixvim": {
@@ -675,11 +675,11 @@
         "rev": "a1b460cbc98d063ac987d112ccb7b284acf218ed",
         "revCount": 9,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/phonecamd.git"
+        "url": "https://git.samtee.uk/Cuppa/phonecamd.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/phonecamd.git"
+        "url": "https://git.samtee.uk/Cuppa/phonecamd.git"
       }
     },
     "pre-commit-hooks": {
@@ -752,11 +752,11 @@
         "rev": "577c5fb981c4b48c9317ba64c47db8de4c45b8cd",
         "revCount": 735,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/searchix.git"
+        "url": "https://git.samtee.uk/Cuppa/searchix.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/searchix.git"
+        "url": "https://git.samtee.uk/Cuppa/searchix.git"
       }
     },
     "simple-css": {
@@ -808,11 +808,11 @@
         "rev": "32755489a909b1390b4c63ba51a57542fc183a4e",
         "revCount": 10,
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/sports-ntfy.git"
+        "url": "https://git.samtee.uk/Cuppa/sports-ntfy.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.samtee.uk/sam-tee/sports-ntfy.git"
+        "url": "https://git.samtee.uk/Cuppa/sports-ntfy.git"
       }
     },
     "systems": {
