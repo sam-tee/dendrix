@@ -29,7 +29,6 @@
           google-chrome
           gnome-disk-utility
           haruna
-          libreoffice
           nautilus
         ];
       };
@@ -41,7 +40,6 @@
         environment.systemPackages = with pkgs; [
           discord
           iina
-          libreoffice-bin
           skimpdf
           spotify
         ];
