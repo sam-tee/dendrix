@@ -24,6 +24,18 @@ in {
       };
     };
 
+    darwin = {
+      default = self.modules.darwin.t3;
+      # Bind loopback like the NixOS service so tailscale serve can own the
+      # port on the tailnet address. The port is pinned because the app's
+      # free-port scan probes 0.0.0.0 even in local-only mode and would
+      # otherwise skip to the next port.
+      t3.programs.t3code = {
+        desktopPort = port;
+        desktopSettings.serverExposureMode = "local-only";
+      };
+    };
+
     generic = {
       default = self.modules.generic.t3code;
       t3code = {config, ...}: {

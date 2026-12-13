@@ -164,6 +164,18 @@
         '';
       };
 
+      desktopPort = mkOption {
+        type = nullOr port;
+        default = null;
+        example = 3774;
+        description = ''
+          Fixed port for the desktop app's own backend, exported as
+          `T3CODE_PORT` (darwin only). Unset, the app takes the first free
+          port from 3773 up, so it moves whenever another listener (such as
+          `tailscale serve`) holds 3773.
+        '';
+      };
+
       usageLimitSecrets = mkOption {
         type = attrsOf str;
         default = {};
@@ -320,6 +332,7 @@
         launchd.user.agents.t3code-env = {
           script =
             {T3CODE_HOME = cfg.home;}
+            // optionalAttrs (cfg.desktopPort != null) {T3CODE_PORT = toString cfg.desktopPort;}
             // optionalAttrs (cfg.finalPackage != null) (cfg.finalPackage.environment or {})
             |> concatMapAttrsStringSep "\n" (name: value: "/bin/launchctl setenv ${name} ${escapeShellArg value}");
           serviceConfig.RunAtLoad = true;
