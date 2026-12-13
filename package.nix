@@ -2,6 +2,7 @@
   lib,
   stdenvNoCC,
   makeWrapper,
+  git,
   python3,
   nh,
   nix,
@@ -20,7 +21,7 @@ stdenvNoCC.mkDerivation {
     install -Dm644 $src $out/libexec/nhw
     makeWrapper ${python3.interpreter} $out/bin/nhw \
       --add-flags $out/libexec/nhw \
-      --prefix PATH : ${lib.makeBinPath [nh nix openssh rsync]}
+      --prefix PATH : ${lib.makeBinPath [git nh nix openssh rsync]}
     runHook postInstall
   '';
 

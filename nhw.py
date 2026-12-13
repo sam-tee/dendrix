@@ -3,9 +3,13 @@ import json
 import os
 import re
 import shlex
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 # Remote darwin deploys (rsync + ssh + remote build) can take a while.
@@ -16,6 +20,12 @@ DARWIN_REMOTE_TMP_PATTERN = re.compile(r"^/tmp/nhw-flake\.[A-Za-z0-9]+$")
 # PATH. Picked to avoid clashing with ssh (255), shells (126/127) and
 # signals (128+n).
 REMOTE_NO_NH_EXIT_CODE = 87
+# Modes each nh subcommand supports; `clean` is handled separately.
+NH_MODES = {
+    "os": {"switch", "boot", "test", "build"},
+    "darwin": {"switch", "build"},
+    "home": {"switch", "build"},
+}
 
 
 class NhwError(Exception):
@@ -263,6 +273,63 @@ def run_darwin_remote(
         _cleanup_remote_temp_dir(ssh_target, remote_tmp, ssh_opts)
 
 
+def _git(*args: str, cwd: Path | str) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(cwd), *args],
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    return result.stdout.strip()
+
+
+@contextmanager
+def pr_checkout(flake_path: Path, pr: int, remote: str) -> Generator[Path]:
+    """Yield a throwaway checkout of PR `pr` of the flake's git repo.
+
+    Clones the flake's repo into a temp dir, fetches `refs/pull/<pr>/head`
+    (as served by Forgejo/Gitea and GitHub) from `remote` into it and checks
+    that out, so the user's own checkout is never touched. The clone keeps a
+    real .git dir, so remote darwin deploys can rsync it as-is. Yields the
+    flake path inside the clone and removes the clone afterwards.
+    """
+    flake_path = flake_path.expanduser().resolve()
+    try:
+        toplevel = Path(_git("rev-parse", "--show-toplevel", cwd=flake_path))
+        remote_url = _git("remote", "get-url", remote, cwd=flake_path)
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").strip() or str(exc)
+        raise NhwError(
+            f"--pr needs the flake to be a git repo with remote {remote!r}: {detail}"
+        ) from exc
+    subdir = flake_path.relative_to(toplevel)
+    tmp = Path(tempfile.mkdtemp(prefix=f"nhw-pr-{pr}-"))
+    try:
+        clone = tmp / "flake"
+        print(f"Cloning {toplevel} to {clone} ...", file=sys.stderr)
+        subprocess.run(
+            ["git", "clone", "--quiet", "--no-checkout", str(toplevel), str(clone)],
+            check=True,
+        )
+        ref = f"refs/pull/{pr}/head"
+        print(f"Fetching PR #{pr} ({ref}) from {remote} ...", file=sys.stderr)
+        fetch = subprocess.run(
+            ["git", "-C", str(clone), "fetch", "--quiet", remote_url, ref],
+            check=False,
+        )
+        if fetch.returncode != 0:
+            raise NhwError(f"could not fetch PR #{pr} ({ref}) from {remote_url}")
+        subprocess.run(
+            ["git", "-C", str(clone), "checkout", "--quiet", "--detach", "FETCH_HEAD"],
+            check=True,
+        )
+        summary = _git("log", "-1", "--format=%h %s", "HEAD", cwd=clone)
+        print(f"Using PR #{pr} at {summary}", file=sys.stderr)
+        yield clone / subdir
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def _validate_flake_path_for_nix_expr(flake_path: Path) -> str:
     """Validate a flake path for safe interpolation into a Nix expression.
 
@@ -362,9 +429,9 @@ def _main():
         "mode",
         nargs="?",
         type=str,
-        choices=["switch", "boot", "build", "clean"],
-        help="Mode to run nh in",
-        default="switch",
+        choices=["switch", "boot", "test", "build", "clean"],
+        help="Mode to run nh in. Defaults to switch, or test with --pr",
+        default=None,
     )
     parser.add_argument(
         "--flake",
@@ -403,6 +470,22 @@ def _main():
         help="Update provided input or all inputs",
     )
     parser.add_argument(
+        "--pr",
+        "-P",
+        type=int,
+        metavar="NUMBER",
+        default=None,
+        help="Deploy the flake from this PR (refs/pull/NUMBER/head) in a temp "
+        "checkout. Defaults the mode to test (switch for darwin/home)",
+    )
+    parser.add_argument(
+        "--pr-remote",
+        type=str,
+        metavar="REMOTE",
+        default="origin",
+        help="Git remote of the flake repo to fetch --pr from. Defaults to origin",
+    )
+    parser.add_argument(
         "--version",
         "-v",
         action="store_true",
@@ -418,19 +501,49 @@ def _main():
     else:
         ssh_target = args.host
     if args.mode == "clean":
+        if args.pr is not None:
+            parser.error("--pr cannot be used with clean")
         clean()
         return
+    if args.pr is not None and args.pr <= 0:
+        parser.error("--pr must be a positive PR number")
     if args.flake is None:
         parser.error("--flake is required (pass -F or set NH_FLAKE)")
-    flake_hosts = parse_flake(args.flake)
+    if args.pr is None:
+        _deploy(parser, args, args.flake, ssh_target)
+        return
+    with pr_checkout(args.flake, args.pr, args.pr_remote) as pr_flake:
+        _deploy(parser, args, pr_flake, ssh_target)
+
+
+def _deploy(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    flake: Path,
+    ssh_target: str,
+) -> None:
+    # Hosts are read from the flake being deployed, so a PR can add new ones.
+    flake_hosts = parse_flake(flake)
     nh_cmd = flake_hosts.get(args.host)
     if nh_cmd is None:
         parser.error(f"Host {args.host} not in flake")
+    mode = args.mode
+    if mode is None:
+        # PRs default to test, but nh darwin/home have no test mode.
+        if args.pr is not None and "test" in NH_MODES[nh_cmd]:
+            mode = "test"
+        else:
+            mode = "switch"
+    elif mode not in NH_MODES[nh_cmd]:
+        parser.error(
+            f"`nh {nh_cmd}` does not support {mode}; "
+            f"use one of: {', '.join(sorted(NH_MODES[nh_cmd]))}"
+        )
     run(
         nh_cmd,
-        args.mode,
+        mode,
         args.host,
-        args.flake,
+        flake,
         args.remote,
         args.update,
         ssh_target,
