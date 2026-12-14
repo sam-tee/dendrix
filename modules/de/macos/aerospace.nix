@@ -12,7 +12,7 @@
     aerospace = getExe config.services.aerospace.package;
     super = concatStringsSep "-" config.keybinds.super;
   in {
-    imports = [inputs.aeroswipe.darwinModules.default];
+    imports = [inputs.aeroswipe.darwinModules.default self.modules.darwin.teacup-utils];
     services.aeroswipe = {
       enable = true;
       settings.commands = {

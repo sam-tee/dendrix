@@ -433,26 +433,6 @@
         "type": "github"
       }
     },
-    "mac-utils": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796945693,
-        "narHash": "sha256-PDwRFVmkzD0m44/Xtk1SyOoY+JvxBcq5V+dHk4sdxoc=",
-        "ref": "refs/heads/main",
-        "rev": "d097004f0d31664247c6e9b02c81ba2540f4fff7",
-        "revCount": 12,
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/mac-utils.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/mac-utils.git"
-      }
-    },
     "mobile-nixos": {
       "inputs": {
         "nixpkgs": [
@@ -719,7 +699,6 @@
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "iio-hyprland": "iio-hyprland",
-        "mac-utils": "mac-utils",
         "mobile-nixos": "mobile-nixos",
         "nhw": "nhw",
         "niri-flake": "niri-flake",
@@ -732,7 +711,8 @@
         "phonecam": "phonecam",
         "searchix": "searchix",
         "sops-nix": "sops-nix",
-        "sports-ntfy": "sports-ntfy"
+        "sports-ntfy": "sports-ntfy",
+        "teacup": "teacup"
       }
     },
     "searchix": {
@@ -860,6 +840,26 @@
         "owner": "nix-systems",
         "repo": "default",
         "type": "github"
+      }
+    },
+    "teacup": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797265500,
+        "narHash": "sha256-hfWLurQbI16uIUbQ9OTLgtqBjhiiLojbNszoc6TysvQ=",
+        "ref": "refs/heads/main",
+        "rev": "97742805867712c138580f03cc1b0282fbccca37",
+        "revCount": 13,
+        "type": "git",
+        "url": "https://git.samtee.uk/Cuppa/teacup.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.samtee.uk/Cuppa/teacup.git"
       }
     },
     "treefmt-nix": {

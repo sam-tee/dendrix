@@ -51,10 +51,6 @@
       url = "github:ThorTuwy/lua-iio-hyprland";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mac-utils = {
-      url = "git+https://git.samtee.uk/Cuppa/mac-utils.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     mobile-nixos = {
       url = "git+https://git.samtee.uk/Cuppa/mobile.git";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -108,6 +104,10 @@
     };
     sports-ntfy = {
       url = "git+https://git.samtee.uk/Cuppa/sports-ntfy.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    teacup = {
+      url = "git+https://git.samtee.uk/Cuppa/teacup.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

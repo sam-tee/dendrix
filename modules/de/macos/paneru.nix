@@ -72,7 +72,7 @@
         }))
       |> concatLists;
   in {
-    imports = [inputs.paneru.darwinModules.paneru];
+    imports = [inputs.paneru.darwinModules.paneru self.modules.darwin.teacup-utils];
     # A Lua config switches paneru's TOML config off entirely, so the settings live in paneru.setup
     services.paneru = {
       enable = true;

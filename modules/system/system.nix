@@ -142,10 +142,7 @@
             };
           };
         };
-        keyboard = {
-          enableKeyMapping = true;
-          remapCapsLockToEscape = true;
-        };
+        keyboard.enableKeyMapping = true;
       };
     };
   };
