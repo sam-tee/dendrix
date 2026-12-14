@@ -368,11 +368,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1797130175,
-        "narHash": "sha256-aaGSFiICf8ET039FjWDhBRHoK4CTts3OpsWbmCNHkh4=",
+        "lastModified": 1797203556,
+        "narHash": "sha256-wHbuXhOePWEmMvBcgnG4O2DvaHA0cQw1yxRNmxUV7Lo=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "da38daaa36efe2cc03762e805b3abd72a25dbfff",
+        "rev": "d065525d76329abb394d9bd8d416ff493fc7de53",
         "type": "github"
       },
       "original": {
@@ -384,11 +384,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797135846,
-        "narHash": "sha256-BmBhWFH6SfwsAIubebUfSFCqHnFZIqczXJhnvM9g8uE=",
+        "lastModified": 1797200868,
+        "narHash": "sha256-17dmLZm3gTyjtOytvBPlGyqb+kqxeaC5aVQCQpjiG/A=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "47931290a8a63ac12024b1f46b48e2d239a825ff",
+        "rev": "bce59a0af6172f101c18e3a9545531269530e466",
         "type": "github"
       },
       "original": {
@@ -480,11 +480,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796609474,
-        "narHash": "sha256-VFuPvOBJ32y3VY8Wvn8zg4Of+eyfz2gf9z2DjPP7aSI=",
+        "lastModified": 1797142899,
+        "narHash": "sha256-qdPBuMUcwRWx0NmkHPQvA5Cf9JRgBF0oZdvrcFY67pQ=",
         "ref": "refs/heads/main",
-        "rev": "0d0ee6dfad77468368193b72b0d0a643923f4529",
-        "revCount": 12,
+        "rev": "9e12c061136d89ac528c535d4701bf6b7bf6d73c",
+        "revCount": 13,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/nhw.git"
       },
