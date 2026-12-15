@@ -28,6 +28,7 @@ in {
         systemd.tmpfiles.rules = [
           "d /mnt/data 0755 media media -"
         ];
+        boot.kernelParams = ["consoleblank=60"];
       };
 
       "${hostname}Hardware" = {
