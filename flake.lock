@@ -460,11 +460,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797142899,
-        "narHash": "sha256-qdPBuMUcwRWx0NmkHPQvA5Cf9JRgBF0oZdvrcFY67pQ=",
+        "lastModified": 1797413605,
+        "narHash": "sha256-ySwGjS+1MFz9mdwwrqYBdlUS+2i6LmHyhoN388MFDlE=",
         "ref": "refs/heads/main",
-        "rev": "9e12c061136d89ac528c535d4701bf6b7bf6d73c",
-        "revCount": 13,
+        "rev": "a2cad75b44ef15a63dd6ff8a022593f5f1dd5998",
+        "revCount": 14,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/nhw.git"
       },
