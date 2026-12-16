@@ -22,7 +22,7 @@
       settings = {
         backup.database = {
           enabled = true;
-          keepLastAmount = 4;
+          keepLastAmount = 2;
         };
         server.externalDomain = "https://${fqdn}";
         notifications.smtp = {
