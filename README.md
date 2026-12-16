@@ -26,6 +26,12 @@ usage: nhw [-h] [--flake FLAKE] [--host HOST] [--target TARGET] [--remote]
   other options combine with it as usual.
 - `--flake/-F` defaults to `$NH_FLAKE`. SSH options are read from
   `NHW_SSHOPTS`, falling back to `NH_SSHOPTS` / `NIX_SSHOPTS`.
+- `clean` runs `nh clean all` by default. Extra arguments after `clean`
+  are forwarded to `nh clean`: if the first one is a known `nh clean`
+  subcommand (`all`, `user`, `profile`, `help`) the arguments are passed
+  verbatim, otherwise the default `all` is inserted first. So
+  `nhw clean --keep-since 1d` runs `nh clean all --keep-since 1d`, and
+  `nhw clean user --keep 5` runs `nh clean user --keep 5`.
 
 ## Nix
 

@@ -26,6 +26,8 @@ NH_MODES = {
     "darwin": {"switch", "build"},
     "home": {"switch", "build"},
 }
+# Subcommands of `nh clean`; anything else gets the default `all` inserted.
+NH_CLEAN_SUBCOMMANDS = {"all", "user", "profile", "help"}
 
 
 class NhwError(Exception):
@@ -67,8 +69,17 @@ def _ssh_base_opts() -> list[str]:
     return shlex.split(raw) if raw.strip() else []
 
 
-def clean() -> None:
-    subprocess.run(["nh", "clean", "all"], check=True)
+def clean(clean_args: list[str] | None = None) -> None:
+    """Run `nh clean`, inserting the default `all` subcommand if needed.
+
+    Extra arguments are forwarded verbatim when the first one is a known
+    `nh clean` subcommand; otherwise `all` is inserted first, so e.g.
+    `--keep-since 1d` becomes `nh clean all --keep-since 1d`.
+    """
+    forwarded = list(clean_args) if clean_args else []
+    if not forwarded or forwarded[0] not in NH_CLEAN_SUBCOMMANDS:
+        forwarded.insert(0, "all")
+    subprocess.run(["nh", "clean", *forwarded], check=True)
 
 
 def run(
@@ -430,7 +441,9 @@ def _main():
         nargs="?",
         type=str,
         choices=["switch", "boot", "test", "build", "clean"],
-        help="Mode to run nh in. Defaults to switch, or test with --pr",
+        help="Mode to run nh in. Defaults to switch, or test with --pr. "
+        "`clean` forwards any extra arguments to `nh clean` "
+        "(defaulting to the `all` subcommand)",
         default=None,
     )
     parser.add_argument(
@@ -491,7 +504,12 @@ def _main():
         action="store_true",
         help="print version information",
     )
-    args = parser.parse_args()
+    # parse_known_args so unrecognised arguments after `clean` can be
+    # forwarded to `nh clean`; for any other mode they are an error, as
+    # with parse_args.
+    args, clean_args = parser.parse_known_args()
+    if clean_args and args.mode != "clean":
+        parser.error(f"unrecognized arguments: {' '.join(clean_args)}")
     if args.version:
         print_version()
         return
@@ -503,7 +521,7 @@ def _main():
     if args.mode == "clean":
         if args.pr is not None:
             parser.error("--pr cannot be used with clean")
-        clean()
+        clean(clean_args)
         return
     if args.pr is not None and args.pr <= 0:
         parser.error("--pr must be a positive PR number")
