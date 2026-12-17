@@ -19,6 +19,7 @@
     imports = [inputs.searchix.nixosModules.web];
     services.searchix = {
       enable = true;
+      environment.NIX_PATH = "nixpkgs=${nixpkgsUrl}";
       settings = {
         web = {
           inherit port;
