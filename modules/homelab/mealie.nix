@@ -1,12 +1,14 @@
 {self, ...}: {
   flake.modules.nixos.mealie = {config, ...}: let
-    inherit (config.homelab) caddyIP dataDir email machineIP;
+    inherit (config.homelab) caddyIP email machineIP;
     inherit (email) host user from;
     inherit (self.services.mealie) fqdn port;
+    inherit (config.services.mealie.settings) DATA_DIR;
   in {
+    homelab.backup.mealie.state = ["/var/lib/private/mealie"];
     sops.secrets."mealieEnv" = {};
     systemd.services.mealie = {
-      environment.HOME = "${dataDir}/mealie";
+      environment.HOME = DATA_DIR;
       waitForTailscaleIP = true;
     };
     services.mealie = {

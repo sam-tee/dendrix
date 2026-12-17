@@ -24,12 +24,13 @@
       if isUnixGui
       then "--unix-socket ${removePrefix "unix://" cfg.guiAddress} http://syncthing.local${path}"
       else "${cfg.guiAddress}${path}";
-    devices = mapAttrsToList (_: device:
-      device
-      // {
-        deviceID = device.id;
-      })
-    cfg.settings.devices;
+    devices =
+      mapAttrsToList (_: device:
+        device
+        // {
+          deviceID = device.id;
+        })
+      cfg.settings.devices;
 
     anyAutoAccept = builtins.any (dev: dev.autoAcceptFolders) devices;
 

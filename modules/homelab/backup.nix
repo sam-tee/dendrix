@@ -65,11 +65,12 @@ in {
           printf '%s ' ${mkTsIp host} > $out
           base64 -d <<< ${remoteBuilder.publicHostKey} >> $out
         '';
-        dumpsInState = concatMap (s:
-          dumps
-          |> filter (hasPrefix "${s}/")
-          |> map (d: "--exclude=${escapeShellArg "/${baseNameOf s}/${removePrefix "${s}/" d}"}"))
-        state;
+        dumpsInState =
+          concatMap (s:
+            dumps
+            |> filter (hasPrefix "${s}/")
+            |> map (d: "--exclude=${escapeShellArg "/${baseNameOf s}/${removePrefix "${s}/" d}"}"))
+          state;
       in
         pkgs.writeShellApplication {
           name = "backup-pull-${name}";
