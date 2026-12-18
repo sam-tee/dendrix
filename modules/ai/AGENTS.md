@@ -23,6 +23,16 @@ Write in British English unless otherwise specified
 - Ask before committing single files above 5 MB.
 - By default, repos should be on my forgejo server, `git.samtee.uk`, which has create-on-push enabled. New repos go under the `Cuppa` org (`ssh://forgejo@git.samtee.uk/Cuppa/<name>.git`); only use my `sam-tee` account when I ask
 
+## Token usage
+
+- Subagents must not run builds (nix builds, image builds, long test suites) unless the subagent itself runs on a cheap model (e.g. Sonnet). Otherwise leave builds to the main thread or a dedicated cheap-model subagent.
+- Subagents have a 5-minute prompt cache TTL. If a subagent would sit idle for 5 minutes or more (waiting on a build, a lock, another agent), it should report back and end rather than wait. Resuming after the cache expires re-reads its whole context at full price.
+- Never wait in foreground `sleep`/`until`/poll loops; run long commands in the background and wait for the completion notification.
+- Read files in targeted ranges (`grep -n`, `sed -n`, Read with offset/limit). Don't `cat` large files or upstream sources whole, and don't re-read a file already in context.
+- Keep subagents short-lived with narrow briefs: state what's done, what's left, and which files and line ranges matter, so they don't re-explore.
+- If a subagent is cut off (rate limit, error) or its context has grown large, start a fresh one with a handoff note instead of resuming it.
+- Subagents should stop and report when stuck, rather than exploring open-endedly.
+
 ## HTML pages
 
 - When you create a standalone HTML page (report, tracker, dashboard, guide), publish it to samtee.party with the `create-html` skill without asking first, then give me the URL. The site is tailnet-only, so any content is fine to publish there.
