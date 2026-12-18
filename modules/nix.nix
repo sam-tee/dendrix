@@ -74,11 +74,16 @@ in {
         auto-allocate-uids = true;
         experimental-features = ["cgroups" "auto-allocate-uids"];
       };
+      systemd.timers.nh-clean.timerConfig.RandomizedDelaySec = "30min";
       programs = {
         nh = {
           enable = true;
           flake = "$HOME/dendrix";
-          clean.enable = true;
+          clean = {
+            enable = true;
+            dates = "*-*-* 05:00:00";
+            extraArgs = "--keep-since 1d";
+          };
         };
         nix-ld = {
           enable = true;

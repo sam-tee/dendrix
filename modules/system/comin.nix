@@ -42,6 +42,35 @@
           "https://${self.services.ntfy.fqdn}/dendrix" >/dev/null || true
       '';
     };
+    retireSystemProfile = pkgs.writeShellApplication {
+      name = "comin-retire-system-profile";
+      runtimeInputs = [pkgs.coreutils];
+      text = ''
+        profiles=/nix/var/nix/profiles
+        comin="$profiles/system-profiles/comin"
+        if [ ! -L "$profiles/system" ] || [ ! -L "$comin" ]; then
+          exit 0
+        fi
+        if [ "$(readlink -f "$profiles/system")" = "$(readlink -f "$comin")" ] ||
+          [ "$(stat -c %Y "$comin")" -le "$(stat -c %Y "$profiles/system")" ]; then
+          exit 0
+        fi
+        rm -f "$profiles/system" "$profiles"/system-*-link
+        "$comin/bin/switch-to-configuration" boot
+      '';
+    };
+    postDeploy = pkgs.writeShellApplication {
+      name = "comin-post-deploy";
+      runtimeInputs = [pkgs.systemd];
+      text = ''
+        status=0
+        if [ "''${COMIN_STATUS:-}" = "done" ]; then
+          systemd-cat -t comin-retire-system-profile ${getExe retireSystemProfile} || status=$?
+        fi
+        ${getExe notify}
+        exit "$status"
+      '';
+    };
   in {
     imports = [inputs.comin.nixosModules.comin];
     services.comin = mkIf self.hosts.${hostname}.autoDeploy {
@@ -56,8 +85,13 @@
         }
       ];
       buildAttemptsLimit = 3;
+      retention = {
+        deployment_boot_entry_capacity = 2;
+        deployment_successful_capacity = 2;
+        deployment_any_capacity = 2;
+      };
       postBuildCommand = getExe notify;
-      postDeploymentCommand = getExe notify;
+      postDeploymentCommand = getExe postDeploy;
       exporter.listen_address = "127.0.0.1";
     };
   };

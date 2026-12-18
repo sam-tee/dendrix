@@ -38,6 +38,16 @@ explained in a comment next to the code instead.
   reads a secret must add `"setupSecrets"` to its `deps`, guarded with
   `config.system.activationScripts ? setupSecrets` because the script only
   exists when the host has secrets.
+- **comin deploys to its own profile.** comin writes
+  `/nix/var/nix/profiles/system-profiles/comin`, while `nixos-install`
+  (deploy-py) and `nhw`/`nixos-rebuild` write
+  `/nix/var/nix/profiles/system`. comin never cleans `system`, and
+  `nh clean` always keeps its newest generation, so a manual deploy would
+  pin a whole old system closure. `comin-retire-system-profile`
+  (`modules/system/comin.nix`) removes `system` once comin has deployed
+  something newer, and leaves it alone when it points at the same system
+  as comin's profile (duet's mobile-nixos bootloader copies every deploy
+  into it).
 
 ## nix-darwin
 
