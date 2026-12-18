@@ -10,7 +10,7 @@
       firmware = [
         (pkgs.runCommand "fleet-firmware" {} ''
           cd ${pkgs.linux-firmware}/lib/firmware
-          for f in rtw88/rtw8821c* rtw88/rtw8821a* iwlwifi-ty-a0-gf-a0* xe/bmg_* i915/bmg_dmc* i915/tgl_dmc* amdgpu/picasso_* amdgpu/raven_dmcu*; do
+          for f in rtw88/rtw8821c* rtw88/rtw8821a* iwlwifi-ty-a0-gf-a0* xe/bmg_* xe/fan_control_* i915/bmg_dmc* i915/tgl_dmc*; do
             install -Dm444 "$(readlink -f "$f")" "$out/lib/firmware/$f"
           done
         '')

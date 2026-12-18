@@ -13,7 +13,6 @@ in {
       anki = mkService "oracle" 27701 "anki";
       atticd = mkPublicService "oracle" 27702 "cache" // {proxied = false;};
       atuin = mkService "oracle" 8888 "atuin";
-      audiobookshelf = mkService "" 8000 "audio";
       backup = mkService "duet" 0 "";
       bazarr = mkService "u410" 6767 "bazarr";
       caddy = mkService "oracle" 0 "";
@@ -31,15 +30,11 @@ in {
       linkwarden = mkService "u410" 9183 "link";
       mealie = mkPublicService "oracle" 9876 "cooking";
       navidrome = mkPublicService "u410" 4533 "music" // {probePath = "/app/";};
-      nextcloud = mkService "" 0 "";
       nix-pr = mkService "oracle" 8733 "prs";
       ntfy = mkPublicService "oracle" 4198 "ntfy";
       prometheus = mkService "duet" 9090 "prometheus";
-      prowlarr = mkService "" 9696 "prowlarr";
-      qbittorrent = mkService "" 7877 "torrent";
       radarr = mkService "u410" 7878 "radarr";
       searchix = mkService "oracle" 51313 "searchix";
-      seerr = mkService "" 5055 "seerr";
       share = mkPublicService "oracle" 0 "share";
       site = mkService "oracle" 0 "";
       slskd = mkService "u410" 5030 "slskd";

@@ -25,11 +25,11 @@
     };
     books = {
       path = "~/books";
-      devices = ["a3" "duet" "mba" "oracle" "s340" "u410"];
+      devices = ["a3" "duet" "mba" "oracle" "u410"];
     };
     calibre_config = {
       path = "~/.config/calibre";
-      devices = ["a3" "mba" "oracle" "s340" "u410"];
+      devices = ["a3" "mba" "oracle" "u410"];
     };
     Documents = {
       path = "~/Documents";

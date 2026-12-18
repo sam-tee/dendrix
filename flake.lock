@@ -1,25 +1,5 @@
 {
   "nodes": {
-    "aeroswipe": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793752867,
-        "narHash": "sha256-3SfgxMCI/BZ8EvGkfTyf7A5+opYMOlWSlZJXHTI/wmQ=",
-        "ref": "refs/heads/main",
-        "rev": "2bf19817dcf497d8125a6d7dcdec549f2834ca27",
-        "revCount": 5,
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/aeroswipe.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/aeroswipe.git"
-      }
-    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -97,21 +77,6 @@
       "original": {
         "owner": "9001",
         "repo": "copyparty",
-        "type": "github"
-      }
-    },
-    "crane": {
-      "locked": {
-        "lastModified": 1785541369,
-        "narHash": "sha256-6VCYI5xashcnAR1lambqt9FGh0F6kYhg1P2Z0VDlr48=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "508ff4829aefddee8ea62291e86b144b58365724",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
         "type": "github"
       }
     },
@@ -220,26 +185,6 @@
         "owner": "hercules-ci",
         "repo": "flake-parts",
         "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "flake-parts_3": {
-      "inputs": {
-        "nixpkgs-lib": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1782949081,
-        "narHash": "sha256-vp6Y/Grm98ESt6ceOkWiHWyZRDV3J1RID4w+6NWK9yA=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e",
         "type": "github"
       },
       "original": {
@@ -418,21 +363,6 @@
         "type": "github"
       }
     },
-    "import-tree": {
-      "locked": {
-        "lastModified": 1784254960,
-        "narHash": "sha256-iI88R3wHz8wTKQb5orvpc51L/Xr64AJyxid/0MKa/b8=",
-        "owner": "vic",
-        "repo": "import-tree",
-        "rev": "4ebb10ae17d5f1ad366e7aef5b92cb8eecf24f69",
-        "type": "github"
-      },
-      "original": {
-        "owner": "vic",
-        "repo": "import-tree",
-        "type": "github"
-      }
-    },
     "mobile-nixos": {
       "inputs": {
         "nixpkgs": [
@@ -471,55 +401,6 @@
       "original": {
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/nhw.git"
-      }
-    },
-    "niri-flake": {
-      "inputs": {
-        "niri-stable": [
-          "niri-flake",
-          "niri-unstable"
-        ],
-        "niri-unstable": "niri-unstable",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "nixpkgs-stable": [
-          "nixpkgs"
-        ],
-        "xwayland-satellite-stable": [
-          "niri-flake",
-          "xwayland-satellite-unstable"
-        ],
-        "xwayland-satellite-unstable": "xwayland-satellite-unstable"
-      },
-      "locked": {
-        "lastModified": 1785857305,
-        "narHash": "sha256-25q05zpF1sqOCxPPUG9DPPGd+EDW7SiAOWCzBWRS7r0=",
-        "owner": "sodiboo",
-        "repo": "niri-flake",
-        "rev": "9ee3e13b60643448228353097880521658b2fe0e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sodiboo",
-        "repo": "niri-flake",
-        "type": "github"
-      }
-    },
-    "niri-unstable": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1785701241,
-        "narHash": "sha256-ircVOzPWRircI39ac/tqJajr5OoJxEVrDlBb05TULEk=",
-        "owner": "YaLTeR",
-        "repo": "niri",
-        "rev": "feb3e43f1475e0865bb89cbd1e898b34d1d2ccf6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "YaLTeR",
-        "repo": "niri",
-        "type": "github"
       }
     },
     "nix-darwin": {
@@ -616,32 +497,6 @@
         "type": "github"
       }
     },
-    "paneru": {
-      "inputs": {
-        "crane": "crane",
-        "flake-parts": "flake-parts_3",
-        "import-tree": "import-tree",
-        "nix-darwin": [
-          "nix-darwin"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797406545,
-        "narHash": "sha256-5dEVbhHZh0cevkjU4KSvg4fPfoEjLaY1t7aaoFOAb4w=",
-        "owner": "karinushka",
-        "repo": "paneru",
-        "rev": "b23d219c1158eaa16695014aab3fb8ecbaf396c3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "karinushka",
-        "repo": "paneru",
-        "type": "github"
-      }
-    },
     "phonecam": {
       "inputs": {
         "nixpkgs": [
@@ -687,7 +542,6 @@
     },
     "root": {
       "inputs": {
-        "aeroswipe": "aeroswipe",
         "cliproxy-usage-ntfy": "cliproxy-usage-ntfy",
         "comin": "comin",
         "copyparty": "copyparty",
@@ -701,13 +555,11 @@
         "iio-hyprland": "iio-hyprland",
         "mobile-nixos": "mobile-nixos",
         "nhw": "nhw",
-        "niri-flake": "niri-flake",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
         "nixpkgs-pr-tracker": "nixpkgs-pr-tracker",
         "nixvim": "nixvim",
-        "paneru": "paneru",
         "phonecam": "phonecam",
         "searchix": "searchix",
         "sops-nix": "sops-nix",
@@ -900,22 +752,6 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "xwayland-satellite-unstable": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1784679892,
-        "narHash": "sha256-Mb7jpqnrcYCfNSItIkkHpuR3YxWFxPuIBfcwNKlRBkk=",
-        "owner": "Supreeeme",
-        "repo": "xwayland-satellite",
-        "rev": "8d135d3b2854b30fd01ea6cd6c27e523dd50a839",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Supreeeme",
-        "repo": "xwayland-satellite",
         "type": "github"
       }
     }

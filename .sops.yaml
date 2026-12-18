@@ -4,7 +4,6 @@ keys:
   - &duet age13sg9n4a5ll4gw9agj995e8k7g8vcz9slpyu6m94vel0wnv0m2gaq406qjp
   - &duet3 age13hz263zfuajuczkxmsrag04zkusg56sxx75ny224z3ae6tpfxpjs89sujc
   - &mba age1cxzxta0eu5p0cxsjlc9nw3amd99ltl2hv837reua92a3quv70v7srvxln2
-  - &s340 age1x3e4ln87usy73ceafhmayhpwf96d989zxevw3xksur7euq623czsmrfvl5
   - &u410 age15vldjpum583ah9hjc6uz97judmh4psvq4vuv50mr9z2xqhsz6ulqp9ywv3
   - &oracle age1lsxdrztk2hpg5tt4wnt2w42ls09553pzn430xscv8w9r0jq5kutqkkdftv
   - &hp age1wah7xmt0273vcrs6ujdxdcm29cvshhvekuv3t8xphecy9hplt4kq090uqd
@@ -17,7 +16,6 @@ creation_rules:
           - *duet
           - *duet3
           - *mba
-          - *s340
           - *u410
           - *oracle
           - *hp

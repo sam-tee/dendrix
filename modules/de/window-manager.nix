@@ -12,7 +12,6 @@
           ghostty
           pavucontrol
           wl-clipboard
-          xwayland-satellite
         ];
       };
       services.gnome = {

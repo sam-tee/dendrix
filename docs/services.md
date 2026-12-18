@@ -14,7 +14,6 @@ Zones (from `flake.domains`); Caddy aborts non-tailnet requests for `private` na
 |         anki          |  oracle   |  27701  |     anki     |    private     |
 |        atticd         |  oracle   |  27702  |    cache     |     public     |
 |         atuin         |  oracle   |  8888   |    atuin     |    private     |
-|    audiobookshelf     |     -     |  8000   |    audio     |    private     |
 |        backup         |   duet    |    -    |      -       |    private     |
 |        bazarr         |   u410    |  6767   |    bazarr    |    private     |
 |         caddy         |  oracle   |    -    |      -       |    private     |
@@ -32,15 +31,11 @@ Zones (from `flake.domains`); Caddy aborts non-tailnet requests for `private` na
 |      linkwarden       |   u410    |  9183   |     link     |    private     |
 |        mealie         |  oracle   |  9876   |   cooking    |     public     |
 |       navidrome       |   u410    |  4533   |    music     |     public     |
-|       nextcloud       |     -     |    -    |      -       |    private     |
 |        nix-pr         |  oracle   |  8733   |     prs      |    private     |
 |         ntfy          |  oracle   |  4198   |     ntfy     |     public     |
 |      prometheus       |   duet    |  9090   |  prometheus  |    private     |
-|       prowlarr        |     -     |  9696   |   prowlarr   |    private     |
-|      qbittorrent      |     -     |  7877   |   torrent    |    private     |
 |        radarr         |   u410    |  7878   |    radarr    |    private     |
 |       searchix        |  oracle   |  51313  |   searchix   |    private     |
-|         seerr         |     -     |  5055   |    seerr     |    private     |
 |         share         |  oracle   |    -    |    share     |     public     |
 |         site          |  oracle   |    -    |      -       |    private     |
 |         slskd         |   u410    |  5030   |    slskd     |    private     |

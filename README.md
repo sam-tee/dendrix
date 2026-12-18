@@ -47,7 +47,7 @@ when defined.
   hosts (see docs/commands.md),
   mobile, ...).
 - `modules/cli/`, `modules/gui/`, `modules/de/`, `modules/ai/`: CLI tools,
-  GUI apps, desktop environments, and AI tooling (ollama, t3code).
+  GUI apps, desktop environments, and AI tooling (t3code).
 - `modules/nixvim/`: Neovim (nixvim) configuration.
 - `modules/nix.nix`, `modules/hjem.nix`, `modules/flake-parts.nix`,
   `modules/configurations.nix`, `modules/packages/`: nix settings

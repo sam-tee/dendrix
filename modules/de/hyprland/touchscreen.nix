@@ -10,12 +10,12 @@ in {
     hyprgrass = pkgs: (pkgs.callPackage ./_hyprgrass.nix {});
   in {
     nixos.hyprTouch = moduleWithSystem ({inputs', ...}: {pkgs, ...}: {
+      imports = [self.modules.nixos.hyprland];
       # noctalia greeter has no osk so use gdm for login instead
-      imports = with self.modules.nixos; [
-        gdm
-        hyprland
-      ];
-      services.displayManager.noctalia-greeter.enable = false;
+      services.displayManager = {
+        gdm.enable = true;
+        noctalia-greeter.enable = false;
+      };
       hardware.sensor.iio.enable = true;
       environment.systemPackages = [
         pkgs.wvkbd

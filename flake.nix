@@ -1,9 +1,5 @@
 {
   inputs = {
-    aeroswipe = {
-      url = "git+https://git.samtee.uk/Cuppa/aeroswipe.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     cliproxy-usage-ntfy = {
       url = "git+https://git.samtee.uk/Cuppa/cliproxy-usage-ntfy.git";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -59,15 +55,6 @@
       url = "git+https://git.samtee.uk/Cuppa/nhw.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    niri-flake = {
-      url = "github:sodiboo/niri-flake";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        nixpkgs-stable.follows = "nixpkgs";
-        niri-stable.follows = "niri-flake/niri-unstable";
-        xwayland-satellite-stable.follows = "niri-flake/xwayland-satellite-unstable";
-      };
-    };
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -81,14 +68,6 @@
     nixvim = {
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    paneru = {
-      url = "github:karinushka/paneru";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        nix-darwin.follows = "nix-darwin";
-        flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
-      };
     };
     phonecam = {
       url = "git+https://git.samtee.uk/Cuppa/phonecamd.git";

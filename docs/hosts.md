@@ -11,5 +11,4 @@ Auto-generated mirror — do not edit by hand. Source of truth: `flake.hosts` in
 |   `iso`    |     `x86_64-linux`     |    iso    |                               -                               |
 |   `mba`    |    `aarch64-darwin`    |  darwin   |                         teacup, xcode                         |
 |  `oracle`  |    `aarch64-linux`     |  server   |                               -                               |
-|   `s340`   |     `x86_64-linux`     |  desktop  |                  calibre, linuxAll, mangowc                   |
 |   `u410`   |     `x86_64-linux`     |  server   |                    battery, laptop-server                     |
