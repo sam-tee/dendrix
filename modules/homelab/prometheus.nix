@@ -1,12 +1,58 @@
 {self, ...}: {
   flake.modules.nixos = {
-    server = {config, ...}: {
+    server = {
+      config,
+      lib,
+      pkgs,
+      ...
+    }: let
+      textfileDir = "/var/lib/prometheus-node-exporter-text";
+      # Compared directly rather than read from comin, whose
+      # comin_need_to_reboot gauge resets to 0 whenever comin restarts, which
+      # it does after any deploy that changes its own unit.
+      rebootRequired = pkgs.writeShellApplication {
+        name = "reboot-required-metric";
+        runtimeInputs = [pkgs.coreutils];
+        text = ''
+          needed=0
+          for path in kernel initrd kernel-modules; do
+            if [ "$(readlink -f "/run/booted-system/$path")" != "$(readlink -f "/run/current-system/$path")" ]; then
+              needed=1
+            fi
+          done
+          cat >${textfileDir}/reboot-required.prom.tmp <<EOF
+          # HELP nixos_reboot_required Whether the booted kernel, initrd or kernel modules differ from the current system.
+          # TYPE nixos_reboot_required gauge
+          nixos_reboot_required $needed
+          EOF
+          mv ${textfileDir}/reboot-required.prom.tmp ${textfileDir}/reboot-required.prom
+        '';
+      };
+    in {
       services.prometheus.exporters.node = {
         enable = true;
         listenAddress = config.homelab.machineIP;
         enabledCollectors = ["systemd"];
+        extraFlags = ["--collector.textfile.directory=${textfileDir}"];
       };
-      systemd.services.prometheus-node-exporter.waitForTailscaleIP = true;
+      systemd = {
+        services.prometheus-node-exporter.waitForTailscaleIP = true;
+        tmpfiles.rules = ["d ${textfileDir} 0755 root root -"];
+        services.reboot-required-metric = {
+          description = "Export whether the host needs a reboot to the node exporter";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe rebootRequired;
+          };
+        };
+        timers.reboot-required-metric = {
+          wantedBy = ["timers.target"];
+          timerConfig = {
+            OnBootSec = "1min";
+            OnUnitActiveSec = "5min";
+          };
+        };
+      };
     };
 
     prometheus = {
@@ -86,6 +132,9 @@
               (alert "SystemdUnitFailed" ''node_systemd_unit_state{state="failed"} == 1'' "5m" "warning"
                 "{{ $labels.name }} failed on {{ $labels.host }}"
                 "Run `journalctl -u {{ $labels.name }}` on {{ $labels.host }}.")
+              (alert "RebootRequired" "nixos_reboot_required == 1" "30m" "warning"
+                "{{ $labels.host }} needs a reboot"
+                "{{ $labels.host }} is running an older kernel, initrd or kernel modules than its deployed system. Reboot it when convenient.")
             ];
           }
         ];
