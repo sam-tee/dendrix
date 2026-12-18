@@ -368,11 +368,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1797521800,
-        "narHash": "sha256-zNNKt+dcSMgGGtUDOvEqHfXCScLpxSH8kEX8oL18WdU=",
+        "lastModified": 1797544688,
+        "narHash": "sha256-7iHZrX0v1Cqu0vv7uWUmMKfNa+eP9Rgwyvrl+BjJjmI=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "6eba84fae256645274e7df98f7bd931f93b02a12",
+        "rev": "55fb50ed7eff254d9682bd403c217eb236cf98ac",
         "type": "github"
       },
       "original": {
@@ -384,11 +384,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797522936,
-        "narHash": "sha256-CIdJa7MKErlOaQnyJljDsKbbeBtxLRIqJ+1guQeQ8K0=",
+        "lastModified": 1797547891,
+        "narHash": "sha256-1m4M7mNQd+XQZyauSs7IbA+W8yBzmyjMbBxFWVuryQ0=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "436bab4b950309620ae24485f44464a4f407c491",
+        "rev": "f43c7bded9e9907ef0c73e40db6c48be7e57b3ad",
         "type": "github"
       },
       "original": {
@@ -440,11 +440,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795755582,
-        "narHash": "sha256-erQwfoIjLXiRvF676EXWn3TwUc+PsMy84BZPT304sSM=",
+        "lastModified": 1797532779,
+        "narHash": "sha256-8TybvwSos0sBYDKMgAYUCec1kyhCtjw3akToe95y+2w=",
         "ref": "refs/heads/development",
-        "rev": "ec1f9c1f82ed2b8c74fafecd02ce09a87f0b049d",
-        "revCount": 3247,
+        "rev": "9547d8d6f238e1afab60b16f90509f6d0919174c",
+        "revCount": 3248,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/mobile.git"
       },
