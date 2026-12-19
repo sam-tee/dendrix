@@ -6,11 +6,24 @@
 nix fmt .
 ```
 
-## Check all Nix files:
+## Lint all Nix files:
+
+```sh
+nix run .#lint
+```
+
+Builds every flake check for the current system (alejandra, statix,
+deadnix, the DNS config and the nixvim config) without evaluating any
+host configuration.
+
+## Full flake check:
 
 ```sh
 nix flake check
 ```
+
+Also evaluates every host configuration, so it is much slower. CI runs it
+on every pull request.
 
 ## Build/check a NixOS configuration:
 

@@ -10,10 +10,21 @@
     "aarch64-darwin"
   ];
   perSystem = {
+    config,
     system,
     pkgs,
     ...
   }: {
+    apps.lint = {
+      program = pkgs.writeShellApplication {
+        name = "lint";
+        text = ''
+          echo "Passed checks for ${system}:"
+          ls ${pkgs.linkFarm "lint-checks" config.checks}
+        '';
+      };
+      meta.description = "Build every check for the current system without evaluating host configurations";
+    };
     _module.args.pkgs = import inputs.nixpkgs {
       inherit system;
       config = {
