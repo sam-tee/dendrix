@@ -16,6 +16,12 @@ in {
     modules.nixos = {
       ${hostname} = {pkgs, ...}: {
         environment.systemPackages = [pkgs.ffmpeg-headless];
+        # nura-nix's CI pushes its kernels and image systems here; the runner
+        # is not a trusted user, so it cannot add the substituter itself.
+        nix.settings = {
+          extra-substituters = ["https://cache.samt.ee/nura"];
+          extra-trusted-public-keys = ["nura:GfDSLkzVj59iWdkQPXTT6I996EBihV2HvHfCzAWveJ0="];
+        };
         systemd.services.forgejo-runner-default.serviceConfig = {
           MemoryHigh = "16G";
           MemoryMax = "20G";
