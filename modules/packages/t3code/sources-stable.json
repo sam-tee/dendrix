@@ -1,34 +1,34 @@
 {
-  "version": "0.1.16",
+  "version": "0.1.17",
   "assets": {
     "x86_64-linux": {
       "cli": {
-        "name": "t3-0.1.16-linux-x64.tar.gz",
-        "hash": "sha256-8bp+86ZAEmz9/9Mo4t28PWNKolEYmInxCyJCpIHUE8o="
+        "name": "t3-0.1.17-linux-x64.tar.gz",
+        "hash": "sha256-v09ftCfMxE2YD2eIQlL+vI809ZAqwHc0wcrCsrM/My4="
       },
       "desktop": {
         "name": "T3-Code-x86_64.AppImage",
-        "hash": "sha512-gyQRzhK5PO/+fv9soHSBcvxRDWTAdbylo1S37gNKmKX9qQhlfC7lTUNUABCDJ3tTIobnDgVrklILuO1Aq4r09Q=="
+        "hash": "sha512-ugcb7bElWTodX7P4s4elkIsWCQxPMyyjywhSlPjKJKv9YSUqpPTWBIx4PWNJLNqzcad6Jl21/kGPfzTyQKABQQ=="
       }
     },
     "aarch64-linux": {
       "cli": {
-        "name": "t3-0.1.16-linux-arm64.tar.gz",
-        "hash": "sha256-RGY9WCyVB3Tvn7FQc0nZYQLdPnH1tyiojiCs9ntEfAQ="
+        "name": "t3-0.1.17-linux-arm64.tar.gz",
+        "hash": "sha256-FuPyLcrQoyY9jIkIlhqwhafM38vGmr2UAPJip97w+TE="
       },
       "desktop": {
         "name": "T3-Code-arm64.AppImage",
-        "hash": "sha512-s277/zb02HhtJMqVaD4HebI7gprk2E0brBvxC0wZnLSwciiQt17+eNpIQo4cBET0WMrQ1lHEolWdIzTdnFkubw=="
+        "hash": "sha512-xsKBqg7cPnHhB3gk4cJPrOd/GJbGLzLE6W8q9HBa2DBeSl4txi3SD1BfRYoxMby/gUHe9Y9fQNg+CeqzHfyVKg=="
       }
     },
     "aarch64-darwin": {
       "cli": {
-        "name": "t3-0.1.16-darwin-arm64.tar.gz",
-        "hash": "sha256-qctVo5yY59E16WbtzMIioIx926I8lQ5nMKPgRe/XFLE="
+        "name": "t3-0.1.17-darwin-arm64.tar.gz",
+        "hash": "sha256-YC/V53UV4w8EyfGwi34upvShzYoytPN10NZp3QMPjOw="
       },
       "desktop": {
-        "name": "T3-Code-0.1.16-arm64.zip",
-        "hash": "sha512-XXGZ+CYYqwRGBTuDluMHMpv4qbnuFvAWANtiXWXjJ10Mik4Xp48REsS+PIUtacxQEjnvctncU3JKndxl8hexEg=="
+        "name": "T3-Code-0.1.17-arm64.zip",
+        "hash": "sha512-rvMjuv1q56xCr6LyUpL9yL8+YjUjMalucdC/qHTnPtAcaPC+gF1Ix54N3u9x9LDsha9eBM1RNnE22FjGSWw8jQ=="
       }
     }
   }

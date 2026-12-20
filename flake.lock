@@ -277,11 +277,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797591955,
-        "narHash": "sha256-0evX35a1oyV+LmQz/E3mBy57OjRlwudIDvrCgFIfuNw=",
+        "lastModified": 1797639871,
+        "narHash": "sha256-8vOma/HVzi8mRvEIDxeAXYA4htcblkP/upiNOb0FeYQ=",
         "owner": "amaanq",
         "repo": "helium-flake",
-        "rev": "d4fa12119bb2473d9a8ac10cfe7405b603316d89",
+        "rev": "70ed328de3feb2c209d638150d77ede1f112e322",
         "type": "github"
       },
       "original": {
@@ -313,11 +313,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1797635794,
-        "narHash": "sha256-K3KkVJJm80twRgioZi0ANEiNyGA03lSQMMp8gbCwXJ8=",
+        "lastModified": 1797724088,
+        "narHash": "sha256-IteR/9WcsbnfhYv/iAtphnkU0r2PG+EKDuin2GuP9k8=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "0dff6f18c8938dcab9f9ea4c349c252f7b954285",
+        "rev": "0b2e7a8c99d8567173ac02bf9ad92a5c2098d4cd",
         "type": "github"
       },
       "original": {
@@ -329,11 +329,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797637665,
-        "narHash": "sha256-svnLgeBE+SZdq1Dm4otbnRifd1ysYcY7SKM4ZekH3A0=",
+        "lastModified": 1797727559,
+        "narHash": "sha256-JC6KPRJZ+EQcDDBKaJvgSzi6nmYyAEiVTR+CCxVijaM=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "6aa3971d41434ad4cd335ee777bbc517c5cb65f0",
+        "rev": "e8010298041093f3c1c164c5ebb0f5a8526711e7",
         "type": "github"
       },
       "original": {
@@ -410,11 +410,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797468427,
-        "narHash": "sha256-HVb6hf9ZKZqFM4t+FsRSGw7o5kDUiDBu3b0m8f62pRc=",
+        "lastModified": 1797704897,
+        "narHash": "sha256-zSyRea/mnNy15YCqh1lnbk+9x14NIbIjcvKBaXjFzQk=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "6243c96409db44b509eb82bd0fefb04944c30bea",
+        "rev": "1396a335e0dc37fe89054a3ebb8dca21361af30d",
         "type": "github"
       },
       "original": {
@@ -634,11 +634,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796956579,
-        "narHash": "sha256-4YC3feEOHwdIxwMCRUp02F6XlKhAnnnlYZSo0boUCe8=",
+        "lastModified": 1797703217,
+        "narHash": "sha256-x2PVpztOSNEZm1B45mCAaVYaNchpEYyq+emxDASU3rU=",
         "ref": "refs/heads/main",
-        "rev": "32755489a909b1390b4c63ba51a57542fc183a4e",
-        "revCount": 10,
+        "rev": "ca58fc36968cb2c58d700950c5d5372eb11f6c1f",
+        "revCount": 11,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/sports-ntfy.git"
       },
