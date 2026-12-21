@@ -43,6 +43,8 @@ in {
           xdg.config.files."hypr/hyprland.lua".text = ''
             hl.monitor({output="DP-1", scale=1, mode="3440x1440@240Hz", position="0x1440"})
             hl.monitor({output="DP-4", scale=1, mode="2560x1440@59.95Hz", position="440x0", transform=2})
+            -- auto-HDR modesets the AOC ultrawide on fullscreen and it goes black
+            hl.config({render = {cm_auto_hdr = 0}})
           '';
         };
       };
