@@ -48,6 +48,7 @@ in {
         end)
 
         hl.config({
+          cursor = {no_hardware_cursors = true,},
           plugin = {
             hyprgrass = {
               sensitivity = 3.0,

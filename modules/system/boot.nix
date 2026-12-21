@@ -29,6 +29,8 @@
       };
       plymouth.enable = true;
       supportedFilesystems = ["btrfs" "nfs" "ntfs" "xfs" "exfat"];
+      # GC reads each root's symlink and refreshes its atime, so systemd-tmpfiles' age rule never expires build links left in /tmp
+      tmp.cleanOnBoot = true;
     };
   };
 }

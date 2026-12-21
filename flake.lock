@@ -504,11 +504,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795892125,
-        "narHash": "sha256-7+0nbHKUdZTW41WTg+PVduykf4OSyj14GOmB97mOkjo=",
+        "lastModified": 1797870994,
+        "narHash": "sha256-L6I6MbKR8yDGIU0uOoZ94AuyomgtlmQSFcsTS78Hfm4=",
         "ref": "refs/heads/main",
-        "rev": "a1b460cbc98d063ac987d112ccb7b284acf218ed",
-        "revCount": 9,
+        "rev": "a905569339dfe875eec4032195ec6139d8f0957d",
+        "revCount": 10,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/phonecamd.git"
       },

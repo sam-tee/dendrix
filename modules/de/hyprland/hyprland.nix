@@ -44,7 +44,6 @@ in {
           local browser = "helium --new-window --ozone-platform=wayland"
 
           hl.config({
-            cursor = {no_hardware_cursors = true,},
             general = {
               border_size = 1,
               gaps_in = 0,
