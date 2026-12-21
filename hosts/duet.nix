@@ -20,6 +20,7 @@ in {
       runningColour = "4 0 7";
     in {
       boot.kernelParams = ["consoleblank=60"];
+      programs.t3code.enable = false;
       systemd.tmpfiles.rules = [
         "d ${dataDir} 0755 ${user} ${group} -"
       ];

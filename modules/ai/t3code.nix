@@ -38,10 +38,16 @@ in {
 
     generic = {
       default = self.modules.generic.t3code;
-      t3code = {config, ...}: {
-        tailnetServe.t3code = {inherit port;};
+      t3code = {
+        config,
+        lib,
+        ...
+      }: let
+        inherit (lib) mkDefault mkIf;
+      in {
+        tailnetServe.t3code = mkIf config.programs.t3code.enable {inherit port;};
         programs.t3code = {
-          enable = true;
+          enable = mkDefault true;
           usageLimitSecrets.${cliproxySource} = config.sops.secrets.cliproxyapi-key.path;
           extras = {
             enableClaude = true;
