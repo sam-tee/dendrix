@@ -320,12 +320,188 @@ def clear_known_host_key(host_ip: str, host_port: int, auto_yes: bool = False):
     )
 
 
+def ssh_env() -> dict[str, str]:
+    # nixos-anywhere runs without the agent; deploy-py's own ssh calls use
+    # the same environment so they authenticate the same way it does.
+    env = os.environ.copy()
+    env.pop("SSH_AUTH_SOCK", None)
+    return env
+
+
+def run_remote_script(
+    ssh_host: str, ssh_port: int, script: str, capture: bool = False
+) -> subprocess.CompletedProcess:
+    """
+    Runs a POSIX sh script on the target as the --target user.
+    """
+    return subprocess.run(
+        [
+            "ssh",
+            "-T",
+            "-p",
+            str(ssh_port),
+            "-o",
+            "ConnectTimeout=30",
+            # TOFU, as for nixos-anywhere: the host key was confirmed in
+            # get_age_key() and --copy-host-keys keeps it after the reboot.
+            "-o",
+            "StrictHostKeyChecking=accept-new",
+            ssh_host,
+            "sh -s",
+        ],
+        input=script,
+        text=True,
+        stdout=subprocess.PIPE if capture else None,
+        env=ssh_env(),
+        check=True,
+    )
+
+
+def as_root(script: str) -> str:
+    """
+    Wraps a script so it runs as root, via passwordless sudo unless the
+    --target user already is root.
+    """
+    return (
+        'if [ "$(id -u)" -eq 0 ]; then sh -s; else sudo -n sh -s; fi'
+        " <<'DEPLOY_PY_ROOT'\n" + script + "DEPLOY_PY_ROOT\n"
+    )
+
+
+# Shared by the root parts of the Wi-Fi scripts below. They read the
+# keyfiles only with awk, which prints nothing, so the PSKs never reach
+# stdout/stderr and never leave the installer.
+WIFI_SCRIPT_PRELUDE = r"""set -eu
+umask 077
+src=/etc/NetworkManager/system-connections
+# A keyfile is a Wi-Fi profile if its [connection] section says
+# type=wifi (or its long form, 802-11-wireless).
+is_wifi() {
+  awk '
+    /^[ \t]*\[/ { s = $0; gsub(/[ \t]/, "", s); next }
+    s == "[connection]" && /^[ \t]*type[ \t]*=/ {
+      v = $0
+      sub(/^[^=]*=[ \t]*/, "", v)
+      sub(/[ \t\r]*$/, "", v)
+      found = (v == "wifi" || v == "802-11-wireless")
+      exit
+    }
+    END { exit !found }
+  ' "$1"
+}
+"""
+
+# Lists the installer's Wi-Fi connections by name. The installer check
+# mirrors nixos-anywhere's get-facts.sh, which decides whether it kexecs;
+# after a kexec the installer's connections would be gone. It runs as the
+# --target user, so non-installer targets don't need passwordless sudo.
+WIFI_LIST_SCRIPT = r"""set -eu
+if ! { [ -f /etc/os-release ] &&
+  grep -Eq 'ID(_LIKE)?="?nixos"?' /etc/os-release &&
+  grep -Eq 'VARIANT_ID="?installer"?' /etc/os-release; }; then
+  echo not-installer
+  exit 0
+fi
+[ -d /etc/NetworkManager/system-connections ] || exit 0
+""" + as_root(
+    WIFI_SCRIPT_PRELUDE
+    + r"""for f in "$src"/*.nmconnection; do
+  [ -f "$f" ] && [ ! -L "$f" ] || continue
+  if is_wifi "$f"; then
+    name=${f##*/}
+    printf 'wifi\t%s\n' "${name%.nmconnection}"
+  fi
+done
+"""
+)
+
+# Copies the Wi-Fi connections into the installed system on /mnt, then
+# does what nixos-anywhere's reboot phase does (nixosReboot in
+# src/nixos-anywhere.sh). Connections the new system already has, or a
+# connections directory managed by its configuration, are left alone.
+WIFI_COPY_AND_REBOOT_SCRIPT = as_root(
+    WIFI_SCRIPT_PRELUDE
+    + r"""if [ ! -e /mnt/etc/NIXOS ]; then
+  echo "/mnt does not hold the installed system" >&2
+  exit 1
+fi
+nm=/mnt/etc/NetworkManager
+dst=$nm/system-connections
+if [ -L "$nm" ] || [ -L "$dst" ]; then
+  echo "WARNING: ${dst#/mnt} is managed by the NixOS configuration;" \
+    "not copying Wi-Fi connections" >&2
+else
+  for f in "$src"/*.nmconnection; do
+    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    is_wifi "$f" || continue
+    name=${f##*/}
+    if [ -e "$dst/$name" ]; then
+      echo "Keeping the installed system's ${name%.nmconnection}"
+      continue
+    fi
+    [ -d "$nm" ] || mkdir -m 0755 "$nm"
+    [ -d "$dst" ] || mkdir -m 0700 "$dst"
+    install -m 0600 -o root -g root -- "$f" "$dst/$name"
+    echo "Copied Wi-Fi connection ${name%.nmconnection}"
+  done
+fi
+
+set +e
+if command -v zpool >/dev/null && [ "$(zpool list)" != "no pools available" ]; then
+  # export the zfs pools so the new system can import them without force
+  umount -Rv /mnt/
+  swapoff -a
+  zpool export -a || true
+fi
+nohup sh -c 'sleep 6 && reboot' </dev/null >/dev/null 2>&1 &
+"""
+)
+
+
+def find_wifi_connections(ssh_host: str, ssh_port: int) -> list[str]:
+    """
+    Returns the names of the installer's saved Wi-Fi connections, or an
+    empty list if there are none or the target is not a NixOS installer.
+    """
+    try:
+        result = run_remote_script(
+            ssh_host, ssh_port, WIFI_LIST_SCRIPT, capture=True
+        )
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            f"Could not list the Wi-Fi connections on {ssh_host} (this "
+            "needs passwordless sudo); re-run with --no-copy-wifi to skip "
+            "copying them"
+        ) from exc
+    lines = result.stdout.splitlines()
+    if "not-installer" in lines:
+        return []
+    return [
+        line.split("\t", 1)[1] for line in lines if line.startswith("wifi\t")
+    ]
+
+
+def copy_wifi_and_reboot(ssh_host: str, ssh_port: int):
+    print("Copying Wi-Fi connections into the installed system")
+    try:
+        run_remote_script(ssh_host, ssh_port, WIFI_COPY_AND_REBOOT_SCRIPT)
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            f"NixOS is installed on {ssh_host}, but copying the Wi-Fi "
+            "connections failed, so it was not rebooted. Copy them into "
+            "/mnt/etc/NetworkManager/system-connections and reboot, or "
+            "reboot it as it is."
+        ) from exc
+    print(f"Rebooting {ssh_host}")
+
+
 def deploy(
     flake_path: Path,
     flake_uri: str,
     ssh_host: str,
     ssh_port: int,
     build_remote: bool,
+    copy_wifi: bool = False,
 ):
     """
     Runs nixos-anywhere with specified parameters
@@ -357,12 +533,19 @@ def deploy(
         cmd.extend(["--ssh-port", str(ssh_port)])
     if build_remote:
         cmd.extend(["--build-on", "remote"])
+    if copy_wifi:
+        # Stop before the reboot so the Wi-Fi connections can be copied on
+        # the installer. kexec must stay listed: it is skipped on an
+        # installer anyway, and without it nixos-anywhere logs in as root@
+        # from the start instead of as the -T user.
+        cmd.extend(["--phases", "kexec,disko,install"])
 
     print(f"Running: {' '.join(cmd)}\n")
 
-    deploy_env = os.environ.copy()
-    deploy_env.pop("SSH_AUTH_SOCK", None)
-    subprocess.run(cmd, env=deploy_env, check=True)
+    subprocess.run(cmd, env=ssh_env(), check=True)
+
+    if copy_wifi:
+        copy_wifi_and_reboot(ssh_host, ssh_port)
 
 
 if __name__ == "__main__":
@@ -419,6 +602,13 @@ if __name__ == "__main__":
         default=None,
         help="creation_rules index in .sops.yaml to add a new host key to",
     )
+    parser.add_argument(
+        "--no-copy-wifi",
+        dest="copy_wifi",
+        action="store_false",
+        help="don't copy the installer's NetworkManager Wi-Fi connections "
+        "into the installed system",
+    )
     args = parser.parse_args()
     if args.flake is None:
         parser.error("--flake is required when NH_FLAKE is not set")
@@ -436,6 +626,19 @@ if __name__ == "__main__":
         host_ip=target_host, host_port=args.port, auto_yes=args.yes
     )
 
+    # Checked before the secrets are committed, so an ssh/sudo failure
+    # here leaves the flake untouched.
+    wifi_connections = (
+        find_wifi_connections(ssh_host=args.target, ssh_port=args.port)
+        if args.copy_wifi
+        else []
+    )
+    if wifi_connections:
+        print(
+            f"Will copy {len(wifi_connections)} Wi-Fi connection(s) into "
+            f"the installed system: {', '.join(wifi_connections)}"
+        )
+
     update_secrets(
         host_age_key=age_key,
         target_host=args.host,
@@ -449,4 +652,5 @@ if __name__ == "__main__":
         ssh_host=args.target,
         ssh_port=args.port,
         build_remote=args.remote,
+        copy_wifi=bool(wifi_connections),
     )
