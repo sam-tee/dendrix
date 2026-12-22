@@ -88,7 +88,7 @@
       retention = {
         deployment_boot_entry_capacity = 2;
         deployment_successful_capacity = 2;
-        deployment_any_capacity = 2;
+        deployment_any_capacity = 4;
       };
       postBuildCommand = getExe notify;
       postDeploymentCommand = getExe postDeploy;
