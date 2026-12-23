@@ -14,10 +14,7 @@
             bitwarden-desktop
             proton-vpn
           ]
-          ++ lib.optionals (pkgs.stdenv.hostPlatform.system != "aarch64-linux") (with pkgs; [
-            discord
-            spotify
-          ]);
+          ++ lib.optional (pkgs.stdenv.hostPlatform.system != "aarch64-linux") pkgs.discord;
         programs.localsend.enable = true;
       };
       linuxAll = {pkgs, ...}: {
@@ -41,7 +38,6 @@
           discord
           iina
           skimpdf
-          spotify
         ];
         homebrew = {
           casks = [

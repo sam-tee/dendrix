@@ -34,9 +34,12 @@
     darwin.default = self.modules.darwin.system;
     darwin.system = {
       config,
+      lib,
       pkgs,
       ...
-    }: {
+    }: let
+      inherit (lib) attrValues filter sortOn;
+    in {
       documentation = {
         man.enable = true;
         info.enable = false;
@@ -102,13 +105,20 @@
             show-recents = false;
             showhidden = true;
             tilesize = 34;
-            persistent-apps = [
-              {app = "${config.programs.helium.package}/Applications/Helium.app";}
-              {app = "${pkgs.zed-editor}/Applications/Zed.app";}
-              {app = "${pkgs.ghostty-bin}/Applications/Ghostty.app";}
-              {app = config.programs.t3code.appBundle;}
-              {app = "${pkgs.spotify}/Applications/Spotify.app";}
-            ];
+            persistent-apps =
+              self.wmApps
+              |> attrValues
+              |> filter (app: app.dock && app.darwin != null)
+              |> sortOn (app:
+                if app.workspace == null
+                then 10
+                else app.workspace)
+              |> map (app: {
+                app =
+                  if app.darwin.app != null
+                  then app.darwin.app {inherit config pkgs;}
+                  else throw "wmApps entry for ${app.darwin.bundleId} sets dock but has no darwin.app";
+              });
           };
           finder = {
             _FXShowPosixPathInTitle = true;

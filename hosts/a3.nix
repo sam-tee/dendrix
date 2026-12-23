@@ -18,6 +18,7 @@ in {
         "phonecam"
         "steam"
         "sunshine"
+        "umbriel"
         "vms"
       ];
     };
@@ -39,6 +40,18 @@ in {
           vpl-gpu-rt
           level-zero
         ];
+        wm.outputs = ["DP-1" "DP-4"];
+        programs.umbriel.settings.output = {
+          DP-1 = {
+            mode = "3440x1440@240";
+            position = [0 1440];
+          };
+          DP-4 = {
+            mode = "2560x1440@59.95";
+            position = [440 0];
+            transform = "180";
+          };
+        };
         hjem.extraModules = singleton {
           xdg.config.files."hypr/hyprland.lua".text = ''
             hl.monitor({output="DP-1", scale=1, mode="3440x1440@240Hz", position="0x1440"})

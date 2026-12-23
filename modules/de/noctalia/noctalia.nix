@@ -6,6 +6,13 @@
   inherit (self.cosmetic.cursor) name mkPkg size;
   inherit (lib) mkDefault singleton;
 in {
+  flake.noctaliaMessages = {
+    launcher = "panel-toggle launcher";
+    control-centre = "panel-toggle control-center";
+    settings = "settings toggle";
+    clipboard = "panel-toggle clipboard";
+    screenshot = "screenshot-region";
+  };
   flake.modules = {
     nixos.noctalia = {pkgs, ...}: {
       hjem.extraModules = singleton self.modules.hjem.noctalia;

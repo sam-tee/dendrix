@@ -47,11 +47,6 @@ in {
         ];
       };
   in {
-    environment.systemPackages = singleton (
-      if isLinux
-      then pkgs.ghostty
-      else pkgs.ghostty-bin
-    );
     hjem.extraModules = singleton {
       xdg.config.files = {
         "ghostty/config" = mkConfig {

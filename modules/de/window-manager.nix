@@ -9,7 +9,6 @@
         };
         systemPackages = with pkgs; [
           ddcutil
-          ghostty
           pavucontrol
           wl-clipboard
         ];

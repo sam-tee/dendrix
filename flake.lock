@@ -701,11 +701,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797515070,
-        "narHash": "sha256-MBmPZQGeaEtLyAQck16Wt1xp03B8JfhHKX5Lxy54oqo=",
+        "lastModified": 1797997980,
+        "narHash": "sha256-1KMrYaH31B6UtYgoGjlyYnEW3G72/GeTrf/EV3/6fdY=",
         "ref": "refs/heads/main",
-        "rev": "1bcac3a3e0e327fddb26638f7d200aa52ac40ec9",
-        "revCount": 17,
+        "rev": "990631fb2b3bc078770f2d11a86c35ae185fd88e",
+        "revCount": 18,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/teacup.git"
       },

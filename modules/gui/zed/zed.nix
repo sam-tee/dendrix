@@ -11,12 +11,7 @@
     value = attrs;
   };
 in {
-  flake.modules.generic.zed = {
-    config,
-    pkgs,
-    ...
-  }: {
-    environment.systemPackages = singleton pkgs.zed-editor;
+  flake.modules.generic.zed = {config, ...}: {
     hjem.extraModules = singleton {
       xdg.config.files =
         ["light" "dark"]
