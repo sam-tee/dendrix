@@ -17,8 +17,7 @@ jobs:
   build-and-cache:
     runs-on: native
     env:
-      # Direct over the tailnet (the runner is on oracle), so pushes don't
-      # depend on public DNS, certs or Caddy.
+      # Direct over the tailnet, so pushes don't depend on public DNS, certs or Caddy.
       ATTIC_ENDPOINT: http://oracle.scylla-goblin.ts.net:27702/
       ATTIC_CACHE: dendrix
       ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}

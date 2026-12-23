@@ -13,6 +13,7 @@ in {
       };
       syncID = "V5FOBLK-LGM5BYD-GC4C7TJ-Y5DGLSF-HWPCROU-W27V44I-ICJPM7Q-Y5IZ7A4";
       tailscaleIP = "100.100.10.16";
+      forgejoRunner.uuid = "3c39f212-4caa-485a-8dfc-c63abe251f13";
       modules = ["laptop-server"];
     };
 

@@ -40,6 +40,11 @@ in {
           default = {};
           description = "Nix remote builder config. Hosts with remoteBuilder.publicHostKey set become buildMachines.";
         };
+        forgejoRunner.uuid = mkOption {
+          type = nullOr str;
+          default = null;
+          description = "UUID of this host's registered Forgejo Actions runner. Set it on a server host to run a native runner, labelled `native`, `nix` and the host's `system` (e.g. `aarch64-linux`), whose token is read from the `forgejo/runners/<hostname>` secret.";
+        };
         syncID = mkOption {
           type = str;
           default = "";

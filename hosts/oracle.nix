@@ -11,6 +11,7 @@ in {
       syncID = "D4AMT2I-LC25UJA-TONYLR3-I4NLPMP-GYBVM2O-TMTAKC6-I5FE3UE-QG7SSQ3";
       tailscaleIP = "100.100.10.20";
       publicIP = "140.238.96.183";
+      forgejoRunner.uuid = "684bbd79-0b82-4d37-b628-80ed3a4b2ee4";
     };
 
     modules.nixos = {
