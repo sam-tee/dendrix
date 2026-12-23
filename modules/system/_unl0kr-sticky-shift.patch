@@ -1,0 +1,76 @@
+diff -ru a/man/unl0kr.conf.5.scd b/man/unl0kr.conf.5.scd
+--- a/man/unl0kr.conf.5.scd
++++ b/man/unl0kr.conf.5.scd
+@@ -54,6 +54,12 @@
+ 	Enable or disable vibrations when pressing keys.
+ 	Default: true.
+ 
++*sticky_shift* = <true|false>
++	Changes shift key behavior. When true, the keyboard remains in uppercase mode
++	until the shift key is pressed again (sticky). When false, the keyboard switches
++	back to lowercase mode after a non-modifier key is pressed.
++	Default: true.
++
+ ## Textarea
+ *obscured* = <true|false>
+ 	Whether the password in the text entry box can be read. Selectable in 
+diff -ru a/unl0kr/config.c b/unl0kr/config.c
+--- a/unl0kr/config.c
++++ b/unl0kr/config.c
+@@ -75,6 +75,10 @@
+             if (bbx_config_parse_bool(value, &(opts->keyboard.haptic_feedback))) {
+                 return 1;
+             }
++        } else if (strcmp(key, "sticky_shift") == 0) {
++            if (bbx_config_parse_bool(value, &(opts->keyboard.sticky_shift))) {
++                return 1;
++            }
+         }
+     } else if (strcmp(section, "textarea") == 0) {
+         if (strcmp(key, "obscured") == 0) {
+@@ -166,6 +170,7 @@
+     opts->keyboard.layout_id = SQ2LV_LAYOUT_US;
+     opts->keyboard.popovers = true;
+     opts->keyboard.haptic_feedback = true;
++    opts->keyboard.sticky_shift = true;
+     opts->textarea.obscured = true;
+     opts->textarea.bullet = LV_SYMBOL_BULLET;
+     opts->theme.default_id = BBX_THEMES_THEME_BREEZY_DARK;
+diff -ru a/unl0kr/config.h b/unl0kr/config.h
+--- a/unl0kr/config.h
++++ b/unl0kr/config.h
+@@ -41,6 +41,8 @@
+     bool popovers;
+     /* If true, vibrate on key presses */
+     bool haptic_feedback;
++    /* If false, the shift key only applies to the next non-modifier key press */
++    bool sticky_shift;
+ } ul_config_opts_keyboard;
+ 
+ /**
+diff -ru a/unl0kr/main.c b/unl0kr/main.c
+--- a/unl0kr/main.c
++++ b/unl0kr/main.c
+@@ -343,6 +343,11 @@
+     }
+ 
+     lv_keyboard_def_event_cb(event);
++
++    /* If sticky_shift is disabled and we're in uppercase mode, switch back to lowercase */
++    if (!conf_opts.keyboard.sticky_shift && lv_keyboard_get_mode(kb) == LV_KEYBOARD_MODE_TEXT_UPPER) {
++        lv_keyboard_set_mode(kb, LV_KEYBOARD_MODE_TEXT_LOWER);
++    }
+ }
+ 
+ static void keyboard_ready_cb(lv_event_t *event) {
+diff -ru a/unl0kr/unl0kr.conf b/unl0kr/unl0kr.conf
+--- a/unl0kr/unl0kr.conf
++++ b/unl0kr/unl0kr.conf
+@@ -8,6 +8,7 @@
+ layout=us
+ popovers=true
+ haptic_feedback=true
++#sticky_shift=true
+ 
+ [textarea]
+ obscured=true
