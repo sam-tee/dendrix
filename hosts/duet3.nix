@@ -1,4 +1,5 @@
-_: let
+{lib, ...}: let
+  inherit (lib) mkAfter singleton;
   hostname = "duet3";
 in {
   flake = {
@@ -7,19 +8,18 @@ in {
       system = "lenovo-wormdingler";
       hostType = "mobile";
       pubKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL6mOpHficE7rnvg6pNw6SwSU39O2riglK511CGh5p+V";
-      syncID = "WEFNJAE-V6VFYEI-J4KAORY-IYHRJBR-MVUK7XV-C3UPGDY-BSL3ZJL-HIOROAD";
+      syncID = "KW3OQEA-FQNBVUG-IECVYON-3TGPGU5-YOFCGUB-C6KL2SL-BCYFYV7-VOUTKAO";
       tailscaleIP = "100.100.10.14";
       modules = ["gui" "hyprTouch" "moonlight"];
     };
 
+    modules.nixos."${hostname}Disko".nura.disk = {
+      device = "/dev/disk/by-path/platform-7c4000.mmc";
+      encrypt = true;
+      rootFormat = "xfs";
+    };
+
     modules.nixos.${hostname} = {
-      pkgs,
-      lib,
-      ...
-    }: let
-      inherit (lib) mkAfter singleton;
-    in {
-      hardware.firmware = [pkgs.chromeos-sc7180-unredistributable-firmware];
       services.logind.settings.Login = {
         HandlePowerKey = "suspend";
         HandlePowerKeyLongPress = "poweroff";

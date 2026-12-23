@@ -34,7 +34,7 @@ in {
       bgDir = "noctalia/wallpapers";
       bgDirFull = "${osConfig.xdg.dirs.cacheDir}/${bgDir}";
       bgPath = "${bgDir}/bg.png";
-      isMobile = osConfig.mobile.enable or false;
+      isMobile = self.hosts.${osConfig.networking.hostName}.hostType == "mobile";
       settings = {
         audio.enable_sounds = false;
         bar.main = {

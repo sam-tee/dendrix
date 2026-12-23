@@ -73,7 +73,7 @@ in {
             browser = {
               centered_location_bar = true;
               layout =
-                if (config.mobile.enable or false)
+                if self.hosts.${config.networking.hostName}.hostType == "mobile"
                 then 3
                 else 2;
               minimal_location_bar = false;

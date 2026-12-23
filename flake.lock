@@ -87,11 +87,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796260594,
-        "narHash": "sha256-kM1D78ZTseKMkK3/sSLI9f4kaWoQdnMtcvSophZMS5k=",
+        "lastModified": 1797890354,
+        "narHash": "sha256-BMQDS1GBmN9NvheESFBWAlpzN2BSSrWrmZSM7MfQAhs=",
         "ref": "refs/heads/main",
-        "rev": "47e56e6f5ee5356a0dc4a009d9183fcb81829b0a",
-        "revCount": 11,
+        "rev": "532bddfec55fee2da4008afaa85b51df587dfa33",
+        "revCount": 12,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/deploy-py.git"
       },
@@ -363,26 +363,6 @@
         "type": "github"
       }
     },
-    "mobile-nixos": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797532779,
-        "narHash": "sha256-8TybvwSos0sBYDKMgAYUCec1kyhCtjw3akToe95y+2w=",
-        "ref": "refs/heads/development",
-        "rev": "9547d8d6f238e1afab60b16f90509f6d0919174c",
-        "revCount": 3248,
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/mobile.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/mobile.git"
-      }
-    },
     "nhw": {
       "inputs": {
         "nixpkgs": [
@@ -497,6 +477,26 @@
         "type": "github"
       }
     },
+    "nura-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797986018,
+        "narHash": "sha256-WqUUycjeLseYgvc80jr8dzB863pVEetLstK0QdfN8jA=",
+        "ref": "refs/heads/main",
+        "rev": "ea12ca7a418e907784ab568fdacce640454b75a9",
+        "revCount": 14,
+        "type": "git",
+        "url": "https://git.samtee.uk/Cuppa/nura-nix.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.samtee.uk/Cuppa/nura-nix.git"
+      }
+    },
     "phonecam": {
       "inputs": {
         "nixpkgs": [
@@ -553,13 +553,13 @@
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "iio-hyprland": "iio-hyprland",
-        "mobile-nixos": "mobile-nixos",
         "nhw": "nhw",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
         "nixpkgs-pr-tracker": "nixpkgs-pr-tracker",
         "nixvim": "nixvim",
+        "nura-nix": "nura-nix",
         "phonecam": "phonecam",
         "searchix": "searchix",
         "sops-nix": "sops-nix",

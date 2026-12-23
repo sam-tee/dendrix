@@ -46,8 +46,7 @@ explained in a comment next to the code instead.
   pin a whole old system closure. `comin-retire-system-profile`
   (`modules/system/comin.nix`) removes `system` once comin has deployed
   something newer, and leaves it alone when it points at the same system
-  as comin's profile (duet's mobile-nixos bootloader copies every deploy
-  into it).
+  as comin's profile.
 
 ## nix-darwin
 

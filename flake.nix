@@ -47,10 +47,6 @@
       url = "github:ThorTuwy/lua-iio-hyprland";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mobile-nixos = {
-      url = "git+https://git.samtee.uk/Cuppa/mobile.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nhw = {
       url = "git+https://git.samtee.uk/Cuppa/nhw.git";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -67,6 +63,10 @@
     };
     nixvim = {
       url = "github:nix-community/nixvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nura-nix = {
+      url = "git+https://git.samtee.uk/Cuppa/nura-nix.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     phonecam = {

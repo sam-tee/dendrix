@@ -1,6 +1,5 @@
 _: {
   flake.modules.nixos.mobile = {
-    hardware.sensor.iio.enable = true;
     zramSwap = {
       enable = true;
       memoryPercent = 100;

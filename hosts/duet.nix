@@ -13,6 +13,11 @@ in {
       modules = ["server" "laptop-server"];
     };
 
+    modules.nixos."${hostname}Disko".nura.disk = {
+      device = "/dev/disk/by-path/platform-11230000.mmc";
+      rootFormat = "xfs";
+    };
+
     modules.nixos.${hostname} = {config, ...}: let
       inherit (config.homelab) dataDir group user;
       led = "/sys/class/leds/chromeos:multicolor:charging";

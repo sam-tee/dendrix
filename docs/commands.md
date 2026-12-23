@@ -83,8 +83,18 @@ installs off the LAN). It boots with `toram`, so the USB stick can be
 removed once it is up.
 
 With the upstream NixOS ISO, set a password with `passwd` on the console
-first and use `-T nixos@<installer-ip>`. aarch64 hosts use the upstream
-mobile-nixos images or nixos-anywhere instead.
+first and use `-T nixos@<installer-ip>`. aarch64 hosts use nixos-anywhere
+instead, except the `mobile` Chromebooks: boot the device's
+[nura-nix](https://git.samtee.uk/Cuppa/nura-nix) `minimal` installer image
+from USB (its `docs/install.md` covers developer mode and USB boot), join
+Wi-Fi with `nmtui` and set a password with `passwd` on its console, then run
+`deploy-py -H <hostname> -T nixos@<installer-ip>`. deploy-py copies the
+installer's Wi-Fi connections into the installed system, so the tablet is
+back online after the reboot. The host's
+`<hostname>Disko` module sets nura-nix's `nura.disk` options, which lay out
+the `KERNEL-A`/`KERNEL-B` slots its bootloader writes to. With
+`nura.disk.encrypt = true`, disko asks for the LUKS passphrase during the
+deploy, so run deploy-py from a terminal.
 
 Once it boots, run `sudo tailscale up` on the host, remove `"deploy"`
 from its modules, then deploy the full config with `nhw` (below).
