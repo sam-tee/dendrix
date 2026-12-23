@@ -44,7 +44,6 @@ in {
         hl.on("hyprland.start", function()
           hl.exec_cmd("wvkbd-mobintl")
           hl.exec_cmd("hyprctl plugin load ${hyprgrass pkgs}/lib/libhyprgrass.so")
-          hl.exec_cmd("${pkgs.iio-hyprland}/bin/iio-hyprland DSI-1 --transform 1,2,3,0")
         end)
 
         hl.config({
