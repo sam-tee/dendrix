@@ -1,8 +1,9 @@
 # Attic Cache Setup
 
-On every push (and on a schedule), the `cache` workflow builds all Linux
-packages (`flake .#packages` for `x86_64-linux` and `aarch64-linux`) with
-`nix-fast-build` and pushes them to the `dendrix` Attic cache. All clients
+On every push (and on a schedule), the `cache` workflow builds
+`.#ciJobs.<system>` for `x86_64-linux` and `aarch64-linux`, each on its
+native runner, with `nix-fast-build` and pushes them to the `dendrix` Attic
+cache. All clients
 already use `https://cache.samt.ee/dendrix` as a substituter
 (see `modules/nix.nix`).
 

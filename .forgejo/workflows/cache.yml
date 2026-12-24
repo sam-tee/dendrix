@@ -14,13 +14,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-cache:
+  prepare:
     runs-on: native
-    env:
-      # Direct over the tailnet, so pushes don't depend on public DNS, certs or Caddy.
-      ATTIC_ENDPOINT: http://oracle.scylla-goblin.ts.net:27702/
-      ATTIC_CACHE: dendrix
-      ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      subject: ${{ steps.commit.outputs.subject }}
+      lock-updated: ${{ steps.commit.outputs.lock-updated }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,6 +43,57 @@ jobs:
           done
           exit "$status"
 
+      - name: Commit lock file and t3code bumps
+        id: commit
+        env:
+          LOCK_BRANCH: ci/lock-update-${{ github.run_number }}
+        run: |
+          set -eu
+          echo "subject=$(git log -1 --format=%s)" >> "$GITHUB_OUTPUT"
+
+          files="flake.lock modules/packages/t3code/sources-stable.json modules/packages/t3code/sources-unstable.json"
+          # shellcheck disable=SC2086
+          if ! git diff --quiet -- $files; then
+            git config user.name "forgejo-actions"
+            git config user.email "forgejo-actions@samtee.party"
+            # shellcheck disable=SC2086
+            git add $files
+            git commit -m "chore: update flake lock and t3code"
+            # Parked on a per-run branch so the build jobs can check it out
+            # before main moves; release deletes it.
+            git push --force origin "HEAD:refs/heads/$LOCK_BRANCH"
+            echo "lock-updated=true" >> "$GITHUB_OUTPUT"
+          fi
+
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build (${{ matrix.system }})
+    needs: prepare
+    # Each system builds on its own native runner, so neither waits on the
+    # other through a remote builder or evaluates the other's hosts.
+    runs-on: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            eval-workers: 3
+          # oracle also runs Forgejo and Attic, so it gets fewer workers.
+          - system: aarch64-linux
+            eval-workers: 2
+    env:
+      # Direct over the tailnet, so pushes don't depend on public DNS, certs or Caddy.
+      ATTIC_ENDPOINT: http://oracle.scylla-goblin.ts.net:27702/
+      ATTIC_CACHE: dendrix
+      ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          github-server-url: http://oracle.scylla-goblin.ts.net:3000
+
       - name: Configure Attic
         run: |
           token="$(printf '%s' "$ATTIC_TOKEN" | tr -d '\r\n')"
@@ -51,15 +101,25 @@ jobs:
 
           attic login --set-default "$ATTIC_CACHE" "$ATTIC_ENDPOINT" "$token"
 
-      - name: Build and Cache Linux packages and systems
+      - name: Build and cache checks, packages and systems
         run: |
-          nix run github:mic92/nix-fast-build -- \
-            --flake .#packages \
-            --systems "x86_64-linux aarch64-linux" \
+          nix run --inputs-from . nixpkgs#nix-fast-build -- \
+            --flake ".#ciJobs.${{ matrix.system }}" \
             --skip-cached \
-            --eval-workers 4 \
+            --eval-workers ${{ matrix.eval-workers }} \
             --eval-max-memory-size 2048 \
+            --no-link \
             --attic-cache "$ATTIC_CACHE"
+
+  release:
+    needs: [prepare, build]
+    runs-on: native
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          github-server-url: http://oracle.scylla-goblin.ts.net:3000
 
       - name: Update generated docs
         run: |
@@ -70,23 +130,13 @@ jobs:
             git config user.email "forgejo-actions@samtee.party"
             git add docs/
             git commit -m "chore: sync generated docs"
-            git push
           fi
 
-      - name: Commit lock file and t3code bumps
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - name: Push lock and docs commits
         run: |
-          set -eu
-
-          if git diff --quiet -- flake.lock modules/packages/t3code/sources-stable.json modules/packages/t3code/sources-unstable.json; then
-            exit 0
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            git push origin "HEAD:$GITHUB_REF"
           fi
-
-          git config user.name "forgejo-actions"
-          git config user.email "forgejo-actions@samtee.party"
-          git add flake.lock modules/packages/t3code/sources-stable.json modules/packages/t3code/sources-unstable.json
-          git commit -m "chore: update flake lock and t3code"
-          git push
 
       - name: Release to servers
         if: github.ref == 'refs/heads/main'
@@ -94,27 +144,36 @@ jobs:
         # deploy a commit behind the one it last deployed.
         run: git push --force origin HEAD:refs/heads/deploy
 
+      - name: Remove lock update branch
+        if: needs.prepare.outputs.lock-updated == 'true'
+        continue-on-error: true
+        run: git push origin --delete "ci/lock-update-${{ github.run_number }}"
+
+  notify:
+    needs: [prepare, build, release]
+    if: always()
+    runs-on: native
+    steps:
       - name: Send ntfy notification
-        if: always()
         env:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           SHA: ${{ github.sha }}
+          SUBJECT: ${{ needs.prepare.outputs.subject }}
+          STATUS: ${{ needs.release.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
         run: |
-          status="${{ job.status }}"
-
           if [ "$EVENT" = "schedule" ] || [ "$EVENT" = "workflow_dispatch" ]; then
-            if [ "$status" = "success" ]; then
+            if [ "$STATUS" = "success" ]; then
               body="Updated lock file"
             else
               body="Lock file update"
             fi
           else
-            body="${SHA:0:8} $(git log -1 --format=%s "$SHA" 2>/dev/null || true)"
+            body="${SHA:0:8} $SUBJECT"
           fi
 
-          if [ "$status" = "success" ]; then
+          if [ "$STATUS" = "success" ]; then
             title="Dendrix Cache Success"
             if [ "$REF" = "refs/heads/main" ]; then
               title="Dendrix Cached and Released"

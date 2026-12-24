@@ -22,8 +22,18 @@ host configuration.
 nix flake check
 ```
 
-Also evaluates every host configuration, so it is much slower. CI runs it
-on every pull request.
+Also evaluates every host configuration, so it is much slower. CI does
+not run it: it builds `ciJobs.<system>` instead (below).
+
+## Build what CI builds:
+
+```sh
+nix run nixpkgs#nix-fast-build -- --flake .#ciJobs.<system> --skip-cached --no-link
+```
+
+`ciJobs.<system>` (`modules/ci.nix`) holds that system's checks,
+packages (including every host toplevel) and dev shells, so one
+evaluation covers everything CI checks for it.
 
 ## Build/check a NixOS configuration:
 
@@ -126,13 +136,17 @@ deploys.
 
 CI runs on `git.samtee.uk` (not GitHub, so `gh` does not work):
 
-- `.forgejo/workflows/check.yml` runs on pull requests: `nix flake check`
-  and a build of all Linux packages and systems, without pushing to the
+- `.forgejo/workflows/check.yml` runs on pull requests: builds
+  `ciJobs.<system>` for `x86_64-linux` (on hp) and `aarch64-linux` (on
+  oracle) in parallel, each on its native runner, without pushing to the
   cache.
 - `.forgejo/workflows/cache.yml` runs on pushes to `main` and
-  `testing-*`, nightly and on manual dispatch: builds and pushes to the
-  Attic cache, syncs generated docs, updates the lock file (nightly) and
-  releases `main` to the `deploy` branch.
+  `testing-*`, nightly and on manual dispatch. A `prepare` job updates the
+  lock file and T3 Code (nightly) and parks the commit on `ci/lock-update-<run>`.
+  The same per-system `build` jobs then build it and push to the Attic
+  cache. Once both pass, `release` syncs generated docs, pushes the lock
+  and docs commits to the branch and releases `main` to the `deploy`
+  branch.
 - `.forgejo/workflows/installer.yml` runs weekly (Monday 03:00 UTC, after
   the nightly lock update) and on manual dispatch: builds the x86_64
   installer ISO and publishes it, with a `.sha256`, as an

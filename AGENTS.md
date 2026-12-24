@@ -12,8 +12,8 @@ Files under `lib/` are not flake modules: each is a function of
 flake, NixOS and darwin modules call `lib.mkTsIp` etc.
 
 Run `nix run .#lint` before reporting task done and fix any errors it produces.
-It skips evaluating host configurations; CI runs the full `nix flake check` on
-every pull request.
+It skips evaluating host configurations; CI builds every check, package and
+host (`ciJobs.<system>`) on each system's native runner for every pull request.
 
 ## Hosts
 
