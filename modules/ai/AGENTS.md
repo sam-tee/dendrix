@@ -22,6 +22,7 @@ Write in British English unless otherwise specified
 - Never commit secrets, or ephemeral files such as outputs the build regenerates, caches, logs and local state.
 - Ask before committing single files above 5 MB.
 - By default, repos should be on my forgejo server, `git.samtee.uk`, which has create-on-push enabled. New repos go under the `Cuppa` org (`ssh://forgejo@git.samtee.uk/Cuppa/<name>.git`); only use my `sam-tee` account when I ask
+- `gh` (GitHub) and `fj` (Forgejo) are both already signed in; use them where appropriate instead of looking for API tokens
 
 ## Token usage
 
