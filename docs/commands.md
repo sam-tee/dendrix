@@ -109,6 +109,16 @@ deploy, so run deploy-py from a terminal.
 Once it boots, run `sudo tailscale up` on the host, remove `"deploy"`
 from its modules, then deploy the full config with `nhw` (below).
 
+Every host with a `syncID` gets its Syncthing `cert.pem` and `key.pem`
+from the `syncthing/<hostname>/cert` and `syncthing/<hostname>/key`
+secrets, so its device ID survives reinstalls. Reinstalling an existing
+host needs no Syncthing changes. For a new host, generate a pair with
+`syncthing generate --home=<dir>` (`syncthing device-id --home=<dir>`
+prints its ID for `syncID`), and add both files to `secrets.yaml` before
+setting `syncID`, or the build fails sops validation. Until then, set
+`syncCertVendored = false` to keep the certificate Syncthing generates
+itself.
+
 ## Deploy a remote host:
 
 ```sh

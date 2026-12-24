@@ -3,7 +3,7 @@
   lib,
   ...
 }: let
-  inherit (lib) elem filter filterAttrs mapAttrs;
+  inherit (lib) elem filter filterAttrs genAttrs mapAttrs mkIf mkMerge;
   devices =
     self.hosts
     |> filterAttrs (_: value: (value.syncID or "") != "")
@@ -58,16 +58,24 @@ in {
         };
       inherit (attrs) group user dataDir;
       inherit (config.networking) hostName;
+      host = self.hosts.${hostName} or {};
+      certSecret = file: "syncthing/${hostName}/${file}";
+      vendorCert = (host.syncID or "") != "" && host.syncCertVendored;
       folders =
         allFolders
         |> filterAttrs (_: v: elem hostName v.devices)
         |> mapAttrs (_: folder: folder // {devices = filter (d: devices ? ${d} || !(self.hosts ? ${d})) folder.devices;});
     in {
-      sops.secrets."syncPwd".owner = user;
+      sops.secrets = mkMerge [
+        {syncPwd.owner = user;}
+        (genAttrs (map certSecret ["cert" "key"]) (_: {}) |> mkIf vendorCert)
+      ];
       tailnetServe.syncthing.port = 8384;
       services.syncthing = {
         enable = true;
         inherit user group dataDir;
+        cert = mkIf vendorCert config.sops.secrets.${certSecret "cert"}.path;
+        key = mkIf vendorCert config.sops.secrets.${certSecret "key"}.path;
         guiAddress = "127.0.0.1:8384";
         guiPasswordFile = config.sops.secrets."syncPwd".path;
         settings = {

@@ -48,6 +48,12 @@ in {
         syncID = mkOption {
           type = str;
           default = "";
+          description = "Syncthing device ID. Hosts with one join the shared folders and get their certificate from the `syncthing/<hostname>/{cert,key}` secrets, so the ID survives reinstalls.";
+        };
+        syncCertVendored = mkOption {
+          type = bool;
+          default = true;
+          description = "Whether this host's Syncthing certificate is in the `syncthing/<hostname>/{cert,key}` secrets. Set false to let Syncthing keep the certificate it generated, until the pair is added to secrets.yaml.";
         };
         hostType = mkOption {
           type = enum ["server" "desktop" "darwin" "mobile" "iso" "other"];

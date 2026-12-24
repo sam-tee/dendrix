@@ -7,7 +7,7 @@
     pkgs,
     ...
   }: let
-    inherit (lib) concatStringsSep converge escapeShellArg escapeShellArgs filter filterAttrs filterAttrsRecursive getExe hasAttrByPath literalExpression literalMD mapAttrs mapAttrsToList mkEnableOption mkIf mkOption mkPackageOption mkRemovedOptionModule mkRenamedOptionModule optionalAttrs optionalString pipe substring subtractLists;
+    inherit (lib) concatStringsSep converge escapeShellArg escapeShellArgs filter filterAttrs filterAttrsRecursive getExe hasAttrByPath literalExpression literalMD mapAttrs mapAttrsToList mkEnableOption mkIf mkOption mkOrder mkPackageOption mkRemovedOptionModule mkRenamedOptionModule optionalAttrs optionalString pipe substring subtractLists;
     inherit (lib.cli) toCommandLineGNU;
     inherit (lib.strings) escapeURL hasPrefix removePrefix;
     inherit (lib.types) attrsOf bool enum externalPath int listOf nullOr oneOf path port str submodule;
@@ -873,7 +873,9 @@
       };
 
       system.activationScripts.postActivation = mkIf (cfg.cert != null || cfg.key != null) {
-        text = ''
+        # sops-nix decrypts its secrets with mkAfter in this same script, so a
+        # cert or key pointing at a sops secret only exists after that.
+        text = mkOrder 1600 ''
           echo "deploying syncthing certificates..." >&2
           install -dm755 ${escapeShellArg (toString cfg.dataDir)}
           install -dm700 -o ${escapeShellArg cfg.user} -g ${escapeShellArg cfg.group} ${escapeShellArg (toString cfg.configDir)}
