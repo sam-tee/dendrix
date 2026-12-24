@@ -80,6 +80,7 @@ in {
         auto-allocate-uids = true;
         experimental-features = ["cgroups" "auto-allocate-uids"];
       };
+      nix.optimise.dates = ["Sun 06:00"];
       systemd.timers.nh-clean.timerConfig.RandomizedDelaySec = "30min";
       programs = {
         nh = {

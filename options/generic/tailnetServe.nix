@@ -46,10 +46,13 @@
               # tailscaled rejects concurrent serve config writes (etag mismatch),
               # so each unit waits for the ones sorted before it.
               after =
-                ["tailscaled.service" "tailscaled-autoconnect.service"]
+                ["tailscale-online.target" "tailscaled-autoconnect.service"]
                 ++ (attrNames cfg |> filter (other: other < name) |> map (other: "tailscale-serve-${other}.service"));
-              wants = ["tailscaled.service"];
+              wants = ["tailscale-online.target"];
               wantedBy = ["multi-user.target"];
+              conflicts = ["shutdown.target"];
+              before = ["shutdown.target"];
+              unitConfig.DefaultDependencies = false;
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;

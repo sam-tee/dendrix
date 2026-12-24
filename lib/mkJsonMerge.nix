@@ -7,7 +7,6 @@
         pkgs.coreutils
         pkgs.diffutils
         pkgs.jq
-        (pkgs.python3Packages.toPythonApplication pkgs.python3Packages.json5)
       ];
       text = ''
         set -uo pipefail
@@ -36,7 +35,8 @@
             exit 0
           fi
           cat -- "$target" > "$work/snapshot" || warn "cannot read existing file, using old settings"
-          pyjson5 --as-json "$work/snapshot" > "$work/current" 2> "$work/error" \
+          jq -s 'if length == 1 then .[0] else error("not a single JSON value") end' \
+            "$work/snapshot" > "$work/current" 2> "$work/error" \
             || warn "cannot parse existing file, leaving it untouched ($(tail -n 1 "$work/error"))"
         fi
 

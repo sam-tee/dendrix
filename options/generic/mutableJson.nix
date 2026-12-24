@@ -7,11 +7,12 @@
     username,
     ...
   }: let
-    inherit (lib) attrValues concatMapAttrsStringSep concatMapStringsSep groupBy literalExpression mapAttrs mkIf mkJsonMerge mkMerge mkOption mkOrder optionalAttrs platformFromOptions;
+    inherit (lib) attrValues concatMapAttrsStringSep concatMapStringsSep escapeShellArg groupBy literalExpression mapAttrs mkIf mkJsonMerge mkMerge mkOption mkOrder optionalAttrs platformFromOptions;
     inherit (lib.types) attrsOf enum str strMatching submodule;
     cfg = config.mutableJson;
+    userFiles = groupBy (file: file.user) (attrValues cfg);
     userScripts =
-      groupBy (file: file.user) (attrValues cfg)
+      userFiles
       |> mapAttrs (user: files:
         pkgs.writeShellScript "mutable-json-${user}" ''
           status=0
@@ -25,14 +26,31 @@
           || echo "warning: failed to apply mutableJson files for ${user}" >&2
       '')
       userScripts;
+    stampDir = "/var/lib/mutable-json";
+    runOnLinux =
+      concatMapAttrsStringSep "\n" (user: script: let
+        stamp = escapeShellArg "${stampDir}/${user}";
+        allPresent = concatMapStringsSep " && " (file: "-s ${escapeShellArg file.path}") userFiles.${user};
+      in ''
+        if [[ -n ''${NIXOS_ACTION:-} || "$(cat ${stamp} 2>/dev/null)" != ${script} ]] || ! [[ ${allPresent} ]]; then
+          if ${pkgs.util-linux}/bin/runuser -u ${user} -- ${script}; then
+            mkdir -p ${stampDir} && echo ${script} > ${stamp}
+          else
+            echo "warning: failed to apply mutableJson files for ${user}" >&2
+          fi
+        fi
+      '')
+      userScripts;
     inherit (platformFromOptions options) isDarwin isLinux;
   in {
     options.mutableJson = mkOption {
       default = {};
       description = ''
         JSON files the owning app can rewrite, with declared settings merged in
-        on every activation (or written once, with `mode = "seed"`), for apps
-        that break on read-only hjem symlinks. See `lib.mkJsonMerge`.
+        on every switch (or written once, with `mode = "seed"`), for apps
+        that break on read-only hjem symlinks. See `lib.mkJsonMerge`. On
+        NixOS, boot activation only merges when the declared files changed
+        since the last merge or a file is missing.
       '';
       type = attrsOf (submodule ({name, ...}: {
         options = {
@@ -54,7 +72,7 @@
             type = enum ["merge" "seed"];
             default = "merge";
             description = ''
-              `merge` applies {option}`operation` on every activation, so
+              `merge` applies {option}`operation` on every switch, so
               declared keys win and app-written keys are kept (keys later
               removed from Nix stay in the file). `seed` only writes missing
               or empty files.
@@ -84,7 +102,7 @@
       (optionalAttrs isLinux {
         system.activationScripts.mutable-json = {
           deps = ["users"];
-          text = runAs (user: "${pkgs.util-linux}/bin/runuser -u ${user} --");
+          text = runOnLinux;
         };
       })
       (optionalAttrs isDarwin {
