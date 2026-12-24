@@ -29,7 +29,6 @@ in {
         users.users.sam.extraGroups = ["input"];
         environment.systemPackages = with pkgs; [
           libmtp
-          gvfs
           kicad
         ];
         networking.interfaces.enp4s0.wakeOnLan.enable = true;

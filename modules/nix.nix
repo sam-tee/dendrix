@@ -6,10 +6,16 @@
 }: let
   inherit (lib) filterAttrs isType mapAttrsToList mkForce mkRemoteBuilder;
   flakeInputs = filterAttrs (name: value: (isType "flake" value) && (name != "self")) inputs;
-  remoteBuildMachines = config: currentHostname:
+  isRemoteBuilder = host: (host.remoteBuilder.publicHostKey or null) != null;
+  remoteBuildMachines = config: currentHostname: let
+    current = self.hosts.${currentHostname};
+  in
     self.hosts
     |> filterAttrs (hostname: _: hostname != currentHostname)
-    |> filterAttrs (_: host: (host.remoteBuilder.publicHostKey or null) != null)
+    |> filterAttrs (_: isRemoteBuilder)
+    # Builders forwarding same-system jobs to each other loop (hp -> u410 ->
+    # hp) and deadlock, so a builder builds its own system locally.
+    |> filterAttrs (_: host: !(isRemoteBuilder current && host.system == current.system))
     |> mapAttrsToList (hostname: _: mkRemoteBuilder config {inherit hostname;});
 in {
   flake.modules = {

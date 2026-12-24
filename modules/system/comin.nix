@@ -75,6 +75,7 @@
     imports = [inputs.comin.nixosModules.comin];
     services.comin = mkIf self.hosts.${hostname}.autoDeploy {
       enable = true;
+      package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin;
       remotes = [
         {
           name = "origin";
