@@ -13,7 +13,7 @@
   sources,
   appName,
 }: let
-  inherit (lib) optionalString optionals removeSuffix;
+  inherit (lib) optionalString optionals;
   inherit (stdenv.hostPlatform) isDarwin isLinux system;
 
   inherit (sources) version;
@@ -39,7 +39,6 @@
     pname = "t3code-cli";
     inherit version meta;
     src = fetchAsset assets.cli;
-    sourceRoot = removeSuffix ".tar.gz" assets.cli.name;
 
     nativeBuildInputs = [installShellFiles] ++ optionals isLinux [autoPatchelfHook];
     # vulkan-loader: @transcribe-cpp ships a Vulkan ggml backend
