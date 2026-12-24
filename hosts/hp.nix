@@ -34,6 +34,12 @@ in {
           "d /mnt/data 0755 media media -"
         ];
         boot.kernelParams = ["consoleblank=60"];
+        systemd.services.forgejo-runner-default.serviceConfig = {
+          MemoryHigh = "16G";
+          MemoryMax = "20G";
+          ManagedOOMMemoryPressure = "kill";
+          ManagedOOMSwap = "kill";
+        };
       };
 
       "${hostname}Hardware" = {

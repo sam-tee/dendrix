@@ -23,4 +23,6 @@ jobs:
             --flake .#packages \
             --systems "x86_64-linux aarch64-linux" \
             --skip-cached \
+            --eval-workers 4 \
+            --eval-max-memory-size 2048 \
             --no-link
