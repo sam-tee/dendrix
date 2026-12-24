@@ -16,7 +16,25 @@
   };
 in {
   flake.modules = {
-    nixos.wm = installApps "linux";
+    nixos.wmApps = {lib, ...}: let
+      inherit (lib) attrValues concatMap filter nameValuePair uniqueListToAttrs;
+    in {
+      imports = [(installApps "linux")];
+      xdg.mime.defaultApplications =
+        self.wmApps
+        |> attrValues
+        |> filter (app: app.linux != null)
+        |> concatMap (app:
+          map (mimeType:
+            nameValuePair mimeType (
+              if app.linux.desktopId != null
+              then app.linux.desktopId
+              else throw "wmApps entry for ${app.linux.appId} sets mimeTypes but has no linux.desktopId"
+            ))
+          app.linux.mimeTypes)
+        |> uniqueListToAttrs "wmApps MIME types";
+    };
+    nixos.wm.imports = [self.modules.nixos.wmApps];
     darwin.default = installApps "darwin";
   };
 }

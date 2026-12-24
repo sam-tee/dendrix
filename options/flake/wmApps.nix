@@ -1,6 +1,6 @@
 {lib, ...}: let
   inherit (lib) literalExpression mkOption;
-  inherit (lib.types) attrsOf bool functionTo ints nullOr package str strMatching submodule;
+  inherit (lib.types) attrsOf bool functionTo ints listOf nullOr package str strMatching submodule;
 in {
   options.flake.wmApps = mkOption {
     type = attrsOf (submodule {
@@ -23,7 +23,7 @@ in {
         dock = mkOption {
           type = bool;
           default = false;
-          description = "Pin the app to the macOS Dock, ordered by {option}`workspace`.";
+          description = "Pin the app to the macOS Dock (and the GNOME dock), ordered by {option}`workspace`.";
         };
         darwin = mkOption {
           type = nullOr (submodule {
@@ -66,6 +66,18 @@ in {
                 type = str;
                 example = "ghostty";
                 description = "Shell command that launches the app.";
+              };
+              desktopId = mkOption {
+                type = nullOr str;
+                default = null;
+                example = "com.mitchellh.ghostty.desktop";
+                description = "Desktop entry the app installs, for docks and default applications.";
+              };
+              mimeTypes = mkOption {
+                type = listOf str;
+                default = [];
+                example = ["inode/directory"];
+                description = "MIME types the app opens by default. Needs {option}`desktopId`.";
               };
               package = mkOption {
                 type = nullOr (functionTo (nullOr package));

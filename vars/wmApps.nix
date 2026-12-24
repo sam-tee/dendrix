@@ -11,6 +11,7 @@ _: {
       };
       linux = {
         appId = "helium";
+        desktopId = "helium.desktop";
         command = "helium --new-window --ozone-platform=wayland";
         package = {config, ...}: config.programs.helium.package;
       };
@@ -26,6 +27,17 @@ _: {
       };
       linux = {
         appId = "dev.zed.Zed";
+        desktopId = "dev.zed.Zed.desktop";
+        mimeTypes = [
+          "application/json"
+          "application/toml"
+          "application/x-shellscript"
+          "application/xml"
+          "text/markdown"
+          "text/plain"
+          "text/x-python"
+          "text/x-script.python"
+        ];
         command = "zeditor";
         package = {pkgs, ...}: pkgs.zed-editor;
       };
@@ -41,6 +53,7 @@ _: {
       };
       linux = {
         appId = "com.mitchellh.ghostty";
+        desktopId = "com.mitchellh.ghostty.desktop";
         command = "ghostty";
         package = {pkgs, ...}: pkgs.ghostty;
       };
@@ -56,6 +69,7 @@ _: {
       };
       linux = {
         appId = "t3code";
+        desktopId = "t3code.desktop";
         command = "t3code-desktop";
         package = {config, ...}: config.programs.t3code.finalPackage;
       };
@@ -70,6 +84,7 @@ _: {
       };
       linux = {
         appId = "[Ss]potify";
+        desktopId = "spotify.desktop";
         command = "spotify";
         package = {pkgs, ...}: pkgs.spotify;
       };
@@ -79,6 +94,8 @@ _: {
       darwin.bundleId = "com.apple.finder";
       linux = {
         appId = "dev.noctalia.luciole";
+        desktopId = "dev.noctalia.luciole.desktop";
+        mimeTypes = ["inode/directory"];
         command = "luciole";
         package = {pkgs, ...}: pkgs.luciole;
       };

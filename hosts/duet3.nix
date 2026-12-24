@@ -10,7 +10,7 @@ in {
       pubKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL6mOpHficE7rnvg6pNw6SwSU39O2riglK511CGh5p+V";
       syncID = "KW3OQEA-FQNBVUG-IECVYON-3TGPGU5-YOFCGUB-C6KL2SL-BCYFYV7-VOUTKAO";
       tailscaleIP = "100.100.10.14";
-      modules = ["gui" "hyprTouch" "moonlight"];
+      modules = ["gui" "gnome" "moonlight"];
     };
 
     modules.nixos."${hostname}Disko".nura.disk = {
