@@ -30,7 +30,12 @@ in {
       inherit system;
       modules = [
         self.modules.nixvim.default
-        {nixpkgs.source = inputs.nixpkgs;}
+        {
+          nixpkgs = {
+            source = inputs.nixpkgs;
+            overlays = [self.overlays.upstream-fixes];
+          };
+        }
       ];
     };
   };
