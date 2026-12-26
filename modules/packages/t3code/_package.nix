@@ -4,6 +4,8 @@
   cloudflared,
   symlinkJoin,
   makeBinaryWrapper,
+  enableAntigravity ? false,
+  antigravity-cli,
   enableAzureDevOps ? false,
   azure-cli,
   azure-cli-extensions,
@@ -33,7 +35,8 @@
   inherit (lib) boolToString concatLists escapeShellArgs getExe makeBinPath mapAttrsToList optionalString optionals;
 
   runtimePackages =
-    optionals enableAzureDevOps [(azure-cli.withExtensions [azure-cli-extensions.azure-devops])]
+    optionals enableAntigravity [antigravity-cli]
+    ++ optionals enableAzureDevOps [(azure-cli.withExtensions [azure-cli-extensions.azure-devops])]
     ++ optionals enableBitbucket [bitbucket-cli]
     ++ optionals enableClaude [claude-code]
     ++ optionals enableCodex [codex]

@@ -50,6 +50,7 @@ in {
           enable = mkDefault true;
           usageLimitSecrets.${cliproxySource} = config.sops.secrets.cliproxyapi-key.path;
           extras = {
+            enableAntigravity = true;
             enableClaude = true;
             enableCodex = true;
             enableOpencode = true;
@@ -69,6 +70,7 @@ in {
             diffLayout = "stacked";
             diffIgnoreWhitespace = true;
             diffFilesCollapsed = true;
+            threadDetailsItems.context = true;
           };
           settings = {
             defaultAutoPull = true;
@@ -84,6 +86,7 @@ in {
             worktreesDirectory = "~/Projects/worktrees";
             defaultThreadEnvMode = "worktree";
             branchNamingMode = "semantic";
+            offeredSourceControlProviders.forgejo = true;
             storageCleanup = {
               worktreeAfterDays = 8;
               worktreeOnMerge = true;
@@ -116,7 +119,7 @@ in {
             favorites = [
               {
                 provider = "claudeAgent";
-                model = "claude-opus-5-5";
+                model = "claude-opus-5-6";
               }
               {
                 provider = "claudeAgent";
@@ -137,7 +140,7 @@ in {
             ];
             defaultModelSelection = {
               instanceId = "claudeAgent";
-              model = "claude-opus-5-5";
+              model = "claude-opus-5-6";
               options = [
                 {
                   id = "effort";

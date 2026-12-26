@@ -38,6 +38,7 @@
     # mapping so enabled extras are also installed system-wide. Flags missing
     # here install nothing extra.
     extraPackages = with pkgs; {
+      enableAntigravity = [antigravity-cli];
       enableAzureDevOps = [(azure-cli.withExtensions [azure-cli-extensions.azure-devops])];
       enableBitbucket = [bitbucket-cli];
       enableClaude = [claude-code];
