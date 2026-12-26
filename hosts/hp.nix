@@ -14,7 +14,7 @@ in {
       syncID = "R4MI7CD-2DXRPZF-PEP2ELA-55OVRF2-BAXPT7E-B3RA6ET-NRXTOPV-DFNUEQA";
       tailscaleIP = "100.100.10.16";
       forgejoRunner.uuid = "3c39f212-4caa-485a-8dfc-c63abe251f13";
-      modules = ["laptop-server"];
+      modules = ["hang-recovery" "laptop-server"];
     };
 
     modules.nixos = {

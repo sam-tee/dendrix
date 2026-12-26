@@ -7,7 +7,7 @@ Auto-generated mirror — do not edit by hand. Source of truth: `flake.hosts` in
 |    `a3`    |     `x86_64-linux`     |  desktop  |  calibre, hyprland, linuxAll, phonecam, steam, sunshine, umbriel, vms  |
 |   `duet`   |     `lenovo-krane`     |  mobile   |                         server, laptop-server                          |
 |  `duet3`   |  `lenovo-wormdingler`  |  mobile   |                         gui, gnome, moonlight                          |
-|    `hp`    |     `x86_64-linux`     |  server   |                             laptop-server                              |
+|    `hp`    |     `x86_64-linux`     |  server   |                      hang-recovery, laptop-server                      |
 |   `iso`    |     `x86_64-linux`     |    iso    |                                   -                                    |
 |   `mba`    |    `aarch64-darwin`    |  darwin   |                             teacup, xcode                              |
 |  `oracle`  |    `aarch64-linux`     |  server   |                                   -                                    |
