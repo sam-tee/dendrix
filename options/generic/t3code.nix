@@ -7,7 +7,7 @@
     username,
     ...
   }: let
-    inherit (lib) attrNames concatMap concatMapAttrsStringSep escapeShellArg escapeShellArgs filterAttrs functionArgs genAttrs getExe' hasPrefix intersectAttrs literalExpression makeBinPath mkEnableOption mkIf mkMerge mkOption mkOrder optional optionalAttrs platformFromOptions;
+    inherit (lib) attrNames attrValues concatLines concatMap concatMapAttrsStringSep escapeShellArg escapeShellArgs filterAttrs functionArgs genAttrs getExe getExe' hasPrefix intersectAttrs literalExpression makeBinPath mkEnableOption mkIf mkJsonMerge mkMerge mkOption mkOrder optional optionalAttrs platformFromOptions;
     inherit (lib.types) attrsOf bool enum listOf nullOr package path port str;
 
     cfg = config.programs.t3code;
@@ -29,6 +29,38 @@
         cfg.usageLimitSecrets}
     '';
     inherit (platformFromOptions options) isDarwin isLinux;
+
+    settingsFiles =
+      config.mutableJson
+      |> filterAttrs (name: _: hasPrefix "t3code-" name)
+      |> attrValues;
+    unitFile = "/etc/systemd/system/t3code.service";
+    startedUnit = "/run/t3code/unit";
+    restartWhenIdle = pkgs.writeShellApplication {
+      name = "t3code-restart-when-idle";
+      runtimeInputs = with pkgs; [coreutils systemd];
+      text = ''
+        systemctl is-active --quiet t3code.service || exit 0
+        if [ "$(cat ${startedUnit} 2>/dev/null)" = "$(readlink -f ${unitFile})" ]; then
+          exit 0
+        fi
+
+        cgroup=/sys/fs/cgroup$(systemctl show t3code.service --property ControlGroup --value)
+        while read -r pid; do
+          name=$(cat "/proc/$pid/comm" 2>/dev/null) || continue
+          case "$name" in
+            t3 | t3-resource-mon) ;;
+            *)
+              echo "t3code has a pending update, but $name ($pid) is still running"
+              exit 0
+              ;;
+          esac
+        done < <(cat "$cgroup/cgroup.procs")
+
+        echo "t3code is idle, restarting it to apply the pending update"
+        systemctl restart t3code.service
+      '';
+    };
 
     extraFlags = pkgs:
       functionArgs pkgs.t3code-stable.override
@@ -250,6 +282,24 @@
           default = [];
           description = "Extra arguments passed to `t3 serve`.";
         };
+
+        memoryMax = mkOption {
+          type = nullOr str;
+          default = null;
+          example = "75%";
+          description = ''
+            `MemoryMax` of the server and every agent it starts, together.
+            Past it the kernel kills a process inside the service rather than
+            somewhere else on the host.
+          '';
+        };
+
+        memorySwapMax = mkOption {
+          type = nullOr str;
+          default = null;
+          example = "2G";
+          description = "`MemorySwapMax` of the server and its agents, so that a runaway process is killed instead of thrashing in swap.";
+        };
       };
     };
 
@@ -298,28 +348,63 @@
           '';
         };
         networking.firewall.allowedTCPPorts = mkIf (svc.enable && svc.openFirewall) [svc.port];
-        systemd.services.t3code = mkIf svc.enable {
-          description = "T3 Code server";
-          after = ["network-online.target"];
-          wants = ["network-online.target"];
-          wantedBy = ["multi-user.target"];
-          restartTriggers = [secretsScript (builtins.hashString "sha256" (builtins.toJSON [cfg.settings cfg.uiSettings]))];
-          environment = {T3CODE_HOME = cfg.home;} // svc.environment;
-          serviceConfig = {
-            User = cfg.user;
-            WorkingDirectory = svc.workingDirectory;
-            ExecStart = escapeShellArgs ([
-                (getExe' cfg.finalPackage "t3")
-                "serve"
-                "--host"
-                svc.host
-                "--port"
-                (toString svc.port)
-              ]
-              ++ svc.extraArgs);
-            EnvironmentFile = mkIf (svc.environmentFile != null) [svc.environmentFile];
-            Restart = "always";
-            RestartSec = 10;
+        systemd = mkIf svc.enable {
+          services = {
+            t3code-restart-when-idle = {
+              description = "Apply a pending T3 Code update once no agent is running";
+              serviceConfig = {
+                Type = "oneshot";
+                ExecStart = getExe restartWhenIdle;
+              };
+            };
+
+            t3code = {
+              description = "T3 Code server";
+              after = ["network-online.target"];
+              wants = ["network-online.target"];
+              wantedBy = ["multi-user.target"];
+              restartTriggers = [secretsScript (builtins.hashString "sha256" (builtins.toJSON [cfg.settings cfg.uiSettings]))];
+              # A restart ends every running agent, so a deploy leaves the old
+              # server up and t3code-restart-when-idle replaces it later.
+              restartIfChanged = false;
+              environment = {T3CODE_HOME = cfg.home;} // svc.environment;
+              # Activation merged the settings under the old server, which may have
+              # written its own copy back since.
+              preStart = ''
+                ${settingsFiles |> map (file: "${mkJsonMerge pkgs (removeAttrs file ["user"])} || true") |> concatLines}
+                readlink -f ${unitFile} > ${startedUnit}
+              '';
+              serviceConfig = {
+                User = cfg.user;
+                RuntimeDirectory = "t3code";
+                # The default, `stop`, ends the server and every agent when the
+                # kernel kills a single build.
+                OOMPolicy = "continue";
+                MemoryMax = mkIf (svc.memoryMax != null) svc.memoryMax;
+                MemorySwapMax = mkIf (svc.memorySwapMax != null) svc.memorySwapMax;
+                WorkingDirectory = svc.workingDirectory;
+                ExecStart = escapeShellArgs ([
+                    (getExe' cfg.finalPackage "t3")
+                    "serve"
+                    "--host"
+                    svc.host
+                    "--port"
+                    (toString svc.port)
+                  ]
+                  ++ svc.extraArgs);
+                EnvironmentFile = mkIf (svc.environmentFile != null) [svc.environmentFile];
+                Restart = "always";
+                RestartSec = 10;
+              };
+            };
+          };
+
+          timers.t3code-restart-when-idle = {
+            wantedBy = ["timers.target"];
+            timerConfig = {
+              OnBootSec = "5min";
+              OnUnitActiveSec = "5min";
+            };
           };
         };
       })

@@ -12,6 +12,8 @@ in {
           service = {
             enable = true;
             inherit port;
+            memoryMax = "75%";
+            memorySwapMax = "2G";
             environment = {
               inherit (config.environment.variables) CLAUDE_CONFIG_DIR CODEX_HOME;
               FJ_FALLBACK_HOST = "https://${self.services.forgejo.fqdn}";
