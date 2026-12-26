@@ -17,6 +17,8 @@ in {
     modules.nixos = {
       ${hostname} = {pkgs, ...}: {
         environment.systemPackages = [pkgs.ffmpeg-headless];
+        # Agents get passwordless root, and this host holds Vaultwarden and Forgejo.
+        programs.t3code.enable = false;
         # nura-nix's CI pushes its kernels and image systems here; the runner
         # is not a trusted user, so it cannot add the substituter itself.
         nix.settings = {

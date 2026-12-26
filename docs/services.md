@@ -41,5 +41,5 @@ Zones (from `flake.domains`); Caddy aborts non-tailnet requests for `private` na
 |         slskd         |   u410    |  5030   |    slskd     |    private     |
 |        sonarr         |   u410    |  8989   |    sonarr    |    private     |
 |      sports-ntfy      |  oracle   |    -    |      -       |     public     |
-|          t3           |  oracle   |  3773   |      t3      |    private     |
+|          t3           |    hp     |  3773   |      t3      |    private     |
 |      vaultwarden      |  oracle   |  8222   |    vault     |    private     |

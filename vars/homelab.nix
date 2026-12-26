@@ -1,5 +1,6 @@
 {lib, ...}: let
   inherit (lib) mkProfessionalService mkPublicService mkService;
+  tailnet = "scylla-goblin.ts.net";
 in {
   flake = {
     domains = {
@@ -7,7 +8,7 @@ in {
       public = "samt.ee";
       professional = "samtee.uk";
     };
-    tailnet = "scylla-goblin.ts.net";
+    inherit tailnet;
     services = {
       alertmanager = mkService "duet" 9093 "alerts";
       anki = mkService "oracle" 27701 "anki";
@@ -40,7 +41,7 @@ in {
       slskd = mkService "u410" 5030 "slskd";
       sonarr = mkService "u410" 8989 "sonarr";
       sports-ntfy = mkPublicService "oracle" 0 "";
-      t3 = mkService "oracle" 3773 "t3" // {upstream = "http://127.0.0.1:3773";};
+      t3 = mkService "hp" 3773 "t3" // {upstream = "https://hp.${tailnet}:3773";};
       vaultwarden = mkService "oracle" 8222 "vault";
     };
   };
