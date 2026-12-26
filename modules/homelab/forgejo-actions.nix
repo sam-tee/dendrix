@@ -13,6 +13,10 @@
     mkIf (forgejoRunner.uuid != null) (mkMerge [
       {
         sops.secrets.${secret}.restartUnits = ["forgejo-runner-default.service"];
+        systemd.services.forgejo-runner-default = {
+          after = ["tailscale-online.target"];
+          wants = ["tailscale-online.target"];
+        };
         services.forgejo-runner = {
           package = pkgs.forgejo-runner;
           instances.default = {
