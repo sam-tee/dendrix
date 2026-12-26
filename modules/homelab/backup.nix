@@ -139,6 +139,8 @@ in {
 
       forApps = f: listToAttrs (map (app: nameValuePair "backup-pull-${app.name}" (f app)) apps);
     in {
+      sshPrivateKeys = map (app: app.host) apps;
+
       assertions =
         (unique (map (app: app.host) apps)
           |> map (host: {

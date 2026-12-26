@@ -66,13 +66,22 @@ in {
     generic.default = self.modules.generic.ssh;
     generic.ssh = {
       config,
+      hostname,
+      lib,
       username,
       ...
-    }: {
+    }: let
+      inherit (lib) attrNames elem;
+      host = self.hosts.${hostname};
+      isServer = host.hostType == "server" || elem "server" host.modules;
+    in {
       hjem.extraModules = [self.modules.hjem.ssh];
+      sshPrivateKeys =
+        if isServer
+        then ["git" "git-sign"]
+        else attrNames self.hosts;
       sops.secrets =
-        self.hosts
-        |> builtins.attrNames
+        config.sshPrivateKeys
         |> map (name: {
           name = "ssh/${name}";
           value = {
