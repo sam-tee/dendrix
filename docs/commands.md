@@ -119,6 +119,27 @@ setting `syncID`, or the build fails sops validation. Until then, set
 `syncCertVendored = false` to keep the certificate Syncthing generates
 itself.
 
+## Split the secrets per host:
+
+Every host can decrypt all of `secrets.yaml`. To give each host only the
+secrets its configuration declares, run this where the `default` age key is
+available:
+
+```sh
+nix shell nixpkgs#{jq,sops} -c scripts/split-secrets.sh
+git add secrets
+```
+
+A host uses `secrets/<hostname>.yaml` as soon as it exists, and
+`secrets.yaml` until then. Afterwards:
+
+1. Remove the host keys from the `secrets.yaml` rule in `.sops.yaml` and run
+   `sops updatekeys secrets.yaml`, so it is only the source for the script.
+2. Rotate the secrets. Git history still has the old file, which every host
+   key can decrypt.
+
+To change a secret, edit `secrets.yaml` and run the script again.
+
 ## Deploy a remote host:
 
 ```sh

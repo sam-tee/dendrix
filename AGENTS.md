@@ -44,7 +44,8 @@ The module will be auto-imported to the host. Option sets should be defined in
 - Keep reusable service logic in the relevant shared module directory.
 - Secrets are managed through `sops-nix`; the secrets file is
   `secrets.yaml`, encrypted with age and committed to this repo
-  (see `.sops.yaml` for recipients). Do not edit secrets directly, instead inform the user what to change.
+  (see `.sops.yaml` for recipients). `scripts/split-secrets.sh` derives
+  `secrets/<hostname>.yaml` from it, which a host prefers once it exists. Do not edit secrets directly, instead inform the user what to change.
 - Scope `lib` as narrowly as possible: take it as an arg of the innermost
   module (or `perSystem`) that uses it, with a single `inherit (lib) …;`
   (plus `inherit (lib.types) …;`) in that scope, and use the bare names.

@@ -19,3 +19,38 @@ creation_rules:
           - *u410
           - *oracle
           - *hp
+  - path_regex: secrets/a3\.yaml$
+    key_groups:
+      - age:
+          - *default
+          - *a3
+  - path_regex: secrets/duet\.yaml$
+    key_groups:
+      - age:
+          - *default
+          - *duet
+  - path_regex: secrets/duet3\.yaml$
+    key_groups:
+      - age:
+          - *default
+          - *duet3
+  - path_regex: secrets/hp\.yaml$
+    key_groups:
+      - age:
+          - *default
+          - *hp
+  - path_regex: secrets/mba\.yaml$
+    key_groups:
+      - age:
+          - *default
+          - *mba
+  - path_regex: secrets/oracle\.yaml$
+    key_groups:
+      - age:
+          - *default
+          - *oracle
+  - path_regex: secrets/u410\.yaml$
+    key_groups:
+      - age:
+          - *default
+          - *u410
