@@ -564,6 +564,8 @@
         "searchix": "searchix",
         "sops-nix": "sops-nix",
         "sports-ntfy": "sports-ntfy",
+        "t3os": "t3os",
+        "t3os-nix": "t3os-nix",
         "teacup": "teacup"
       }
     },
@@ -691,6 +693,40 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "t3os": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798257195,
+        "narHash": "sha256-gMOS7ol0ebT8O+wkujm7vB8l9KmbPqquimTJsz7DWQs=",
+        "owner": "pingdotgg",
+        "repo": "t3os",
+        "rev": "808d72338a3f6459b57f8f6be5b9ac6f38ce233f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pingdotgg",
+        "ref": "v0.0.6",
+        "repo": "t3os",
+        "type": "github"
+      }
+    },
+    "t3os-nix": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798300593,
+        "narHash": "sha256-JAvbVtGq9ibmv7co3kxyqrzXrSI5CM8tqHc38CnSUvQ=",
+        "owner": "HaukeSchnau",
+        "repo": "t3os-nix",
+        "rev": "59f7e7c548b9adb9289edf275beb7f17e8c8f1e7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "HaukeSchnau",
+        "repo": "t3os-nix",
+        "rev": "59f7e7c548b9adb9289edf275beb7f17e8c8f1e7",
         "type": "github"
       }
     },

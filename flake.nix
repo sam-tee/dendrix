@@ -85,6 +85,16 @@
       url = "git+https://git.samtee.uk/Cuppa/sports-ntfy.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Both pinned: modules/ai/agent-screens.nix imports files from inside them,
+    # so an unattended update could break the nightly build.
+    t3os = {
+      url = "github:pingdotgg/t3os/v0.0.6";
+      flake = false;
+    };
+    t3os-nix = {
+      url = "github:HaukeSchnau/t3os-nix/59f7e7c548b9adb9289edf275beb7f17e8c8f1e7";
+      flake = false;
+    };
     teacup = {
       url = "git+https://git.samtee.uk/Cuppa/teacup.git";
       inputs.nixpkgs.follows = "nixpkgs";
