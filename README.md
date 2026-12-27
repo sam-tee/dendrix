@@ -55,10 +55,13 @@ when defined.
   host-to-configuration wiring, and extra packages (per-system configs,
   script flake passthrough, `t3code-{stable,unstable}` overlay packages of the official
   signed releases and nightlies).
-- Script flakes: the Python tools (`nhw`, `deploy-py`,
-  `nixpkgs-pr-tracker`, `sports-ntfy`, `cliproxy-usage-ntfy`) each have their
-  own repo on git.samtee.uk with a flake exporting the package, an overlay
-  and, for services, `nixosModules.default`. They are flake inputs here,
+- `modules/packages/{nhw,deploy-py}/`: the Python deploy tools, each with its
+  script, `_package.nix` and README. Edit them here; `nix develop` provides
+  Python, `ruff` and `ty`, and `nix run .#lint` runs `ruff` on them.
+- Script flakes: the Python services (`nixpkgs-pr-tracker`, `sports-ntfy`,
+  `cliproxy-usage-ntfy`) each have their own repo on git.samtee.uk with a
+  flake exporting the package, an overlay and `nixosModules.default`. They
+  are flake inputs here,
   re-exported in `modules/packages/scripts.nix`, and their modules are
   imported by the matching `modules/homelab/<name>.nix`. Push changes to the
   script repo and run `nix flake update <name>` (the nightly CI update also

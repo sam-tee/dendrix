@@ -1,9 +1,0 @@
-__pycache__/
-*.py[oc]
-build/
-dist/
-*.egg-info
-.venv
-.direnv/
-result
-result-*

@@ -36,7 +36,5 @@ usage: nhw [-h] [--flake FLAKE] [--host HOST] [--target TARGET] [--remote]
 ## Nix
 
 ```sh
-nix run git+https://git.samtee.party/sam-tee/nhw.git -- --help
+nix run git+https://git.samtee.uk/sam-tee/dendrix.git#nhw -- --help
 ```
-
-The flake exposes `packages.<system>.default` and `overlays.default`.

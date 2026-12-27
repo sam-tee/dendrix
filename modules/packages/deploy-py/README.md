@@ -41,7 +41,5 @@ untouched. Pass `--no-copy-wifi` to skip all of this.
 ## Nix
 
 ```sh
-nix run git+https://git.samtee.party/sam-tee/deploy-py.git -- --help
+nix run git+https://git.samtee.uk/sam-tee/dendrix.git#deploy-py -- --help
 ```
-
-The flake exposes `packages.<system>.default` and `overlays.default`.
