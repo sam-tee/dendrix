@@ -36,8 +36,11 @@
     devShells.default = pkgs.mkShell {
       packages = with pkgs; [
         age
-        ssh-to-age
+        (python3.withPackages (ps: [ps.ruamel-yaml]))
+        ruff
         sops
+        ssh-to-age
+        ty
       ];
     };
     formatter = pkgs.alejandra;
@@ -71,6 +74,16 @@
           nativeBuildInputs = [pkgs.deadnix];
         } ''
           deadnix --fail "$src"
+          touch $out
+        '';
+      ruff =
+        pkgs.runCommand "ruff-check" {
+          src = self;
+          nativeBuildInputs = [pkgs.ruff];
+        } ''
+          export RUFF_NO_CACHE=true
+          ruff check "$src"
+          ruff format --check "$src"
           touch $out
         '';
     };

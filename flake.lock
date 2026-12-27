@@ -80,26 +80,6 @@
         "type": "github"
       }
     },
-    "deploy-py": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797890354,
-        "narHash": "sha256-BMQDS1GBmN9NvheESFBWAlpzN2BSSrWrmZSM7MfQAhs=",
-        "ref": "refs/heads/main",
-        "rev": "532bddfec55fee2da4008afaa85b51df587dfa33",
-        "revCount": 12,
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/deploy-py.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/deploy-py.git"
-      }
-    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -363,26 +343,6 @@
         "type": "github"
       }
     },
-    "nhw": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797413605,
-        "narHash": "sha256-ySwGjS+1MFz9mdwwrqYBdlUS+2i6LmHyhoN388MFDlE=",
-        "ref": "refs/heads/main",
-        "rev": "a2cad75b44ef15a63dd6ff8a022593f5f1dd5998",
-        "revCount": 14,
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/nhw.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.samtee.uk/Cuppa/nhw.git"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -545,7 +505,6 @@
         "cliproxy-usage-ntfy": "cliproxy-usage-ntfy",
         "comin": "comin",
         "copyparty": "copyparty",
-        "deploy-py": "deploy-py",
         "disko": "disko",
         "flake-parts": "flake-parts",
         "helium": "helium",
@@ -553,7 +512,6 @@
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "iio-hyprland": "iio-hyprland",
-        "nhw": "nhw",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",

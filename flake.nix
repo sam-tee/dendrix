@@ -15,10 +15,6 @@
       url = "github:9001/copyparty";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    deploy-py = {
-      url = "git+https://git.samtee.uk/Cuppa/deploy-py.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -45,10 +41,6 @@
     };
     iio-hyprland = {
       url = "github:ThorTuwy/lua-iio-hyprland";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nhw = {
-      url = "git+https://git.samtee.uk/Cuppa/nhw.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-darwin = {
