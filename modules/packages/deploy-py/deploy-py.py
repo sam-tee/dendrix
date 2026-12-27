@@ -100,14 +100,11 @@ def update_secrets(
                     f"(0..{len(creation_rules) - 1})"
                 )
             target_groups = [
-                group
-                for idx, group in indexed_age_groups
-                if idx == rule_index
+                group for idx, group in indexed_age_groups if idx == rule_index
             ]
             if not target_groups:
                 raise RuntimeError(
-                    f"creation_rules[{rule_index}] has no age key groups "
-                    f"in {yaml_file}"
+                    f"creation_rules[{rule_index}] has no age key groups in {yaml_file}"
                 )
         elif len(creation_rules) == 1 and len(indexed_age_groups) == 1:
             # Unambiguous: single rule with a single age group.
@@ -120,9 +117,7 @@ def update_secrets(
                 "access."
             )
             for idx, rule in enumerate(creation_rules):
-                n_age = sum(
-                    1 for kg in rule.get("key_groups", []) if "age" in kg
-                )
+                n_age = sum(1 for kg in rule.get("key_groups", []) if "age" in kg)
                 print(
                     f"  [{idx}] path_regex: "
                     f"{rule.get('path_regex', '<none>')} "
@@ -139,23 +134,17 @@ def update_secrets(
             try:
                 chosen = int(choice)
             except ValueError:
-                raise ValueError(
-                    f"Invalid rule index {choice!r}: must be an integer"
-                )
+                raise ValueError(f"Invalid rule index {choice!r}: must be an integer")
             if not 0 <= chosen < len(creation_rules):
                 raise ValueError(
-                    f"Rule index {chosen} out of range "
-                    f"(0..{len(creation_rules) - 1})"
+                    f"Rule index {chosen} out of range (0..{len(creation_rules) - 1})"
                 )
             target_groups = [
-                group
-                for idx, group in indexed_age_groups
-                if idx == chosen
+                group for idx, group in indexed_age_groups if idx == chosen
             ]
             if not target_groups:
                 raise RuntimeError(
-                    f"creation_rules[{chosen}] has no age key groups "
-                    f"in {yaml_file}"
+                    f"creation_rules[{chosen}] has no age key groups in {yaml_file}"
                 )
         for age_group in target_groups:
             age_group["age"].append(replacement)
@@ -217,17 +206,13 @@ def get_age_key(host_ip: str, host_port: int, auto_yes: bool = False) -> str:
         timeout=30,
     )
     if not keyscan.stdout.strip():
-        raise RuntimeError(
-            f"ssh-keyscan returned no keys for {host_ip}:{host_port}"
-        )
+        raise RuntimeError(f"ssh-keyscan returned no keys for {host_ip}:{host_port}")
 
     # Show the TOFU key and its fingerprint so the user can verify it.
     print(f"ssh-keyscan result for {host_ip}:{host_port}:")
     print(keyscan.stdout.strip())
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".pub", delete=True
-        ) as tf:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".pub", delete=True) as tf:
             tf.write(keyscan.stdout)
             tf.flush()
             fp = subprocess.run(
@@ -252,13 +237,13 @@ def get_age_key(host_ip: str, host_port: int, auto_yes: bool = False) -> str:
     # Gate on explicit confirmation: the key below is about to be
     # granted secrets access via .sops.yaml.
     if not auto_yes:
-        answer = input(
-            "Trust this host key and grant it secrets access? [y/N]: "
-        ).strip().lower()
+        answer = (
+            input("Trust this host key and grant it secrets access? [y/N]: ")
+            .strip()
+            .lower()
+        )
         if answer not in ("y", "yes"):
-            raise RuntimeError(
-                f"Refusing to trust unverified host key for {host_ip}"
-            )
+            raise RuntimeError(f"Refusing to trust unverified host key for {host_ip}")
     else:
         print("--yes given: trusting TOFU host key without confirmation")
 
@@ -301,9 +286,9 @@ def clear_known_host_key(host_ip: str, host_port: int, auto_yes: bool = False):
         "you expected this change."
     )
     if not auto_yes:
-        answer = input(
-            f"Remove old known_hosts entry for {target}? [y/N]: "
-        ).strip().lower()
+        answer = (
+            input(f"Remove old known_hosts entry for {target}? [y/N]: ").strip().lower()
+        )
         if answer not in ("y", "yes"):
             raise RuntimeError(
                 f"Refusing to remove known_hosts entry for {target} "
@@ -464,9 +449,7 @@ def find_wifi_connections(ssh_host: str, ssh_port: int) -> list[str]:
     empty list if there are none or the target is not a NixOS installer.
     """
     try:
-        result = run_remote_script(
-            ssh_host, ssh_port, WIFI_LIST_SCRIPT, capture=True
-        )
+        result = run_remote_script(ssh_host, ssh_port, WIFI_LIST_SCRIPT, capture=True)
     except subprocess.CalledProcessError as exc:
         raise RuntimeError(
             f"Could not list the Wi-Fi connections on {ssh_host} (this "
@@ -476,9 +459,7 @@ def find_wifi_connections(ssh_host: str, ssh_port: int) -> list[str]:
     lines = result.stdout.splitlines()
     if "not-installer" in lines:
         return []
-    return [
-        line.split("\t", 1)[1] for line in lines if line.startswith("wifi\t")
-    ]
+    return [line.split("\t", 1)[1] for line in lines if line.startswith("wifi\t")]
 
 
 def copy_wifi_and_reboot(ssh_host: str, ssh_port: int):
@@ -618,13 +599,9 @@ if __name__ == "__main__":
     if not target_host:
         parser.error("--target must be in the form <user>@<ip/hostname>")
 
-    clear_known_host_key(
-        host_ip=target_host, host_port=args.port, auto_yes=args.yes
-    )
+    clear_known_host_key(host_ip=target_host, host_port=args.port, auto_yes=args.yes)
 
-    age_key = get_age_key(
-        host_ip=target_host, host_port=args.port, auto_yes=args.yes
-    )
+    age_key = get_age_key(host_ip=target_host, host_port=args.port, auto_yes=args.yes)
 
     # Checked before the secrets are committed, so an ssh/sudo failure
     # here leaves the flake untouched.
