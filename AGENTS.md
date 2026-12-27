@@ -61,4 +61,4 @@ The module will be auto-imported to the host. Option sets should be defined in
 ## Useful Commands
 
 Commands are defined in [commands.md](docs/commands.md), covering host deploys, linting, flake checks,
-and reading CI logs (`scripts/ci-logs.sh`; CI runs on Forgejo, not GitHub).
+and reading CI logs (`scripts/ci-logs.sh`; CI runs on Forgejo, apart from darwin builds on the GitHub mirror).

@@ -144,7 +144,8 @@ deploys.
 
 ## CI runs and logs (Forgejo Actions):
 
-CI runs on `git.samtee.uk` (not GitHub, so `gh` does not work):
+CI runs on `git.samtee.uk` (not GitHub, so `gh` does not work), except for
+the darwin builds described below:
 
 - `.forgejo/workflows/check.yml` runs on pull requests: builds
   `ciJobs.<system>` for `x86_64-linux` (on hp) and `aarch64-linux` (on
@@ -161,6 +162,12 @@ CI runs on `git.samtee.uk` (not GitHub, so `gh` does not work):
   the nightly lock update) and on manual dispatch: builds the x86_64
   installer ISO and publishes it, with a `.sha256`, as an
   `installer-<date>-<sha>` release, deleting older `installer-*` releases.
+- `.github/workflows/cache-darwin.yml` runs on GitHub Actions in the
+  `sam-tee/dendrix` push mirror, on pushes to `main` and `testing-*` and on
+  manual dispatch: builds `ciJobs.aarch64-darwin` (including `mba`) and
+  pushes it to the Attic cache. It doesn't block releases to `deploy`, and
+  sends an ntfy notification if it fails. Read its logs with `gh run list -R sam-tee/dendrix` and
+  `gh run view -R sam-tee/dendrix --log <id>`.
 
 `scripts/ci-logs.sh` uses `$FORGEJO_TOKEN` or the `fj auth login` token
 (from `$XDG_DATA_HOME/forgejo-cli/keys.json`, falling back to

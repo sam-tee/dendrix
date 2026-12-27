@@ -1,0 +1,109 @@
+name: Cache darwin outputs
+
+# Runs on the GitHub mirror, which Forgejo pushes to on every commit, because
+# Forgejo has no macOS runner. Forgejo ignores this directory as it finds
+# .forgejo/workflows first.
+on:
+  push:
+    branches:
+      - main
+      - "testing-*"
+  workflow_dispatch:
+
+concurrency:
+  group: cache-darwin-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (aarch64-darwin)
+    runs-on: macos-26
+    env:
+      ATTIC_ENDPOINT: https://cache.samt.ee/
+      ATTIC_CACHE: dendrix
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # mba's registry records this flake's commit count, which a shallow
+          # clone lacks, so its hash wouldn't match a build from a full one.
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes pipe-operators
+            extra-substituters = https://cache.samt.ee/dendrix
+            extra-trusted-public-keys = dendrix:lYCtmFj4pkP8VyJq0LryToQfVAXpMcRou8wPFKOw2xI=
+
+      - name: Configure Attic
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+        run: |
+          token="$(printf '%s' "$ATTIC_TOKEN" | tr -d '\r\n')"
+          test -n "$token" || { echo "::error::ATTIC_TOKEN secret is not set"; exit 1; }
+
+          client="$RUNNER_TEMP/attic-client"
+          nix build --inputs-from . nixpkgs#attic-client --out-link "$client"
+          "$client/bin/attic" login --set-default "$ATTIC_CACHE" "$ATTIC_ENDPOINT" "$token"
+
+      # attic doesn't retry dropped connections, so put a wrapper that does on
+      # PATH for nix-fast-build. It passes the paths to push on stdin.
+      - name: Retry Attic uploads
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/attic" <<'EOF'
+          #!/usr/bin/env bash
+          paths="$(cat)"
+          for attempt in 1 2 3 4; do
+            printf '%s\n' "$paths" | "$RUNNER_TEMP/attic-client/bin/attic" "$@" && exit 0
+            echo "attic $1 failed (attempt $attempt of 4)" >&2
+            [ "$attempt" -eq 4 ] || sleep $((attempt * 10))
+          done
+          exit 1
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/attic"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # One small eval worker because the runner has 7 GB of memory. No
+      # --skip-cached: it only checks the top-level path, so it would never
+      # repair a closure that was partly uploaded.
+      - name: Build and cache checks, packages and mba
+        run: |
+          nix shell --inputs-from . nixpkgs#nix-fast-build --command \
+            nix-fast-build \
+            --flake ".#ciJobs.aarch64-darwin" \
+            --eval-workers 1 \
+            --eval-max-memory-size 3072 \
+            --no-link \
+            --attic-cache "$ATTIC_CACHE"
+
+      - name: Report disk space
+        if: always()
+        run: df -h / /nix
+
+  # A separate job, so it also reports a build whose runner died or timed out.
+  notify:
+    needs: build
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send ntfy notification
+        env:
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS --retry 3 --max-time 15 \
+            -H "Title: Dendrix Darwin Cache Failed ($EVENT)" \
+            -H "Priority: high" \
+            -H "Tags: warning,x" \
+            -H "Click: $RUN_URL" \
+            -d "${SHA:0:8} ${MESSAGE%%$'\n'*}" \
+            https://ntfy.samt.ee/dendrix

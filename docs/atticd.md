@@ -21,6 +21,15 @@ a Forgejo token to run the workflow:
 sudo atticd-atticadm make-token --sub forgejo-cache --validity 1y --pull dendrix --push dendrix --create-cache dendrix --configure-cache dendrix --configure-cache-retention dendrix
 ```
 
+The darwin workflow on the GitHub mirror (`.github/workflows/cache-darwin.yml`)
+pushes to the same cache through its public address. It needs its own token,
+stored as the `ATTIC_TOKEN` Actions secret on GitHub:
+
+```sh
+sudo atticd-atticadm make-token --sub github-darwin --validity 1y --pull dendrix --push dendrix
+gh secret set ATTIC_TOKEN -R sam-tee/dendrix
+```
+
 To use the cache before switching, you must first make a token:
 
 ```sh

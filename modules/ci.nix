@@ -12,8 +12,9 @@
         packages = self.packages.${system};
         devShells = self.devShells.${system};
       }
-      # There is no darwin runner; nix-fast-build evaluates these on hp but
-      # skips building them because their system differs.
+      # The only darwin runner is on the GitHub mirror, which builds after a
+      # merge. Evaluating these on hp catches errors in pull requests;
+      # nix-fast-build skips building them because their system differs.
       // lib.optionalAttrs (system == "x86_64-linux") {
         darwin = self.packages.aarch64-darwin;
       })
