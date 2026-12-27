@@ -90,10 +90,15 @@ in {
             db_type = "country"
             source  = "client_ip"
           }
-          // Metadata rather than labels: a stream per country or visitor
+          stage.geoip {
+            db      = "${pkgs.dbip-asn-lite}/share/dbip/dbip-asn-lite.mmdb"
+            db_type = "asn"
+            source  = "client_ip"
+          }
+          // Metadata rather than labels: a stream per country, network or visitor
           // would multiply Loki's streams for little query speed-up.
           stage.structured_metadata {
-            values = { country = "geoip_country_code", client_ip = "" }
+            values = { country = "geoip_country_code", network = "geoip_autonomous_system_organization", client_ip = "" }
           }
           stage.timestamp {
             source = "ts"

@@ -15,9 +15,19 @@
       type = "yesoreyeram-infinity-datasource";
       uid = "cloudflare";
     };
-    # The exclusion is anchored and grouped because Loki treats an empty
-    # pattern, the box's default, as matching every address.
-    requests = ''{job="caddy", site=~"$site"} | client_ip !~ "$traffic" | client_ip = "" or client_ip !~ "^($exclude)$"'';
+    # The IP exclusion is anchored and grouped because Loki treats an empty
+    # pattern, the box's default, as matching every address. No pattern can
+    # hide a substring yet match nothing when empty, so the network box's
+    # emptiness is tested through a throwaway label instead.
+    requests = concatStringsSep " | " [
+      ''{job="caddy", site=~"$site"}''
+      ''client_ip !~ "$traffic"''
+      ''client_ip = "" or client_ip !~ "^($exclude)$"''
+      ''network =~ "(?i).*($network).*"''
+      "label_format hide_networks=`$hideNetworks`"
+      ''hide_networks = "" or network !~ "(?i).*($hideNetworks).*"''
+      "drop hide_networks"
+    ];
     serverIPs = self.hosts |> attrValues |> map (host: host.publicIP) |> filter (ip: ip != null);
     # Character classes rather than backslashes, so the regex passes through
     # Grafana's variable substitution and LogQL string quoting unchanged.
@@ -202,8 +212,15 @@
           (countBy "referer" ''referer="request.headers.Referer[0]" | referer != "" | referer !~ `https?://([^/]*\.)?(${ownDomains})(/.*)?`''))
       ]
       [
-        (topTable "Top visitors" logs ''topk(20, sum by (client_ip) (count_over_time(${requests} [$__range])))'')
+        (topTable "Top visitors" logs ''topk(20, sum by (client_ip, network) (count_over_time(${requests} [$__range])))'')
         (topTable "Top user agents" logs (countBy "agent" ''agent="request.headers[\"User-Agent\"][0]"''))
+      ]
+      [
+        (topTable "Top networks" logs
+          ''topk(20, sum by (network) (count_over_time(${requests} | network != "" [$__range])))'')
+        (timeseries "Requests by network (top 10)" logs "short" [
+          (rangeTarget "{{network}}" ''topk(10, sum by (network) (count_over_time(${requests} | network != "" [$__auto])))'')
+        ])
       ]
       [
         (topTable "Visitor countries" logs
@@ -309,6 +326,16 @@
       };
     };
 
+    textBox = name: label: description: {
+      inherit name label description;
+      type = "textbox";
+      query = "";
+      current = {
+        text = "";
+        value = "";
+      };
+    };
+
     sitesDashboard = pkgs.writeText "sites.json" (builtins.toJSON {
       uid = "sites";
       title = "Sites";
@@ -347,17 +374,9 @@
             value = "none";
           };
         }
-        {
-          name = "exclude";
-          label = "Exclude IPs";
-          description = "Visitor IPs to hide, as a regex matched against the whole address; separate several with |.";
-          type = "textbox";
-          query = "";
-          current = {
-            text = "";
-            value = "";
-          };
-        }
+        (textBox "exclude" "Exclude IPs" "Visitor IPs to hide, as a regex matched against the whole address; separate several with |.")
+        (textBox "network" "Network" "Only show networks whose owner name contains this, ignoring case; a regex, so separate several with |, e.g. google|microsoft.")
+        (textBox "hideNetworks" "Hide networks" "Hide networks whose owner name contains this, ignoring case; a regex, so separate several with |, e.g. facebook|semrush (Meta is listed as Facebook).")
       ];
       panels = gridPanels ++ [logPanel];
     });
