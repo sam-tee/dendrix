@@ -8,6 +8,7 @@ in {
       professional = "samtee.uk";
     };
     tailnet = "scylla-goblin.ts.net";
+    probeUserAgent = "dendrix-probe";
     services = {
       alertmanager = mkService "duet" 9093 "alerts";
       anki = mkService "oracle" 27701 "anki";
@@ -28,6 +29,7 @@ in {
       jellyfin = mkPublicService "u410" 8096 "media" // {probePath = "/web/";};
       lidarr = mkService "u410" 8686 "lidarr";
       linkwarden = mkService "u410" 9183 "link";
+      loki = mkService "duet" 3100 "logs" // {probePath = "/ready";};
       mealie = mkPublicService "oracle" 9876 "cooking";
       navidrome = mkPublicService "u410" 4533 "music" // {probePath = "/app/";};
       nix-pr = mkService "oracle" 8733 "prs";

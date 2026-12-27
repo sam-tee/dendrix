@@ -29,6 +29,7 @@ Zones (from `flake.domains`); Caddy aborts non-tailnet requests for `private` na
 |       jellyfin        |   u410    |  8096   |    media     |     public     |
 |        lidarr         |   u410    |  8686   |    lidarr    |    private     |
 |      linkwarden       |   u410    |  9183   |     link     |    private     |
+|         loki          |   duet    |  3100   |     logs     |    private     |
 |        mealie         |  oracle   |  9876   |   cooking    |     public     |
 |       navidrome       |   u410    |  4533   |    music     |     public     |
 |        nix-pr         |  oracle   |  8733   |     prs      |    private     |

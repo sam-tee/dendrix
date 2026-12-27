@@ -80,6 +80,7 @@
           timeout = "10s";
           http = {
             preferred_ip_protocol = "ip4";
+            headers.User-Agent = self.probeUserAgent;
             # Every service sits behind Caddy, which answers 502 when the
             # upstream is down; some (anki, share) legitimately 404 on `/`.
             valid_status_codes = range 200 499;
