@@ -1,69 +1,103 @@
-{inputs, ...}: {
-  # Opt-in per host. Gives each Claude Code session a private X screen with
-  # tools to look, click and type, watchable over VNC on the tailnet.
-  flake.modules.nixos.agent-screens = {
+{moduleWithSystem, ...}: {
+  flake.modules.nixos.agent-screens = moduleWithSystem ({self', ...}: {
     config,
+    hostname,
     lib,
     pkgs,
     username,
     ...
   }: let
-    inherit (lib) hiPrio mkOption;
-    inherit (lib.types) attrsOf bool package str;
-    inherit (config.t3os.packages) runtime;
+    inherit (lib) getExe getExe' mkTsIp singleton;
+    inherit (self'.packages) agent-screens;
     inherit (config.environment.variables) CLAUDE_CONFIG_DIR;
-    shellHook = "${runtime.stable}/lib/t3os/agent-shell.sh";
-    runtimeDir = "/run/user/${toString config.users.users.${username}.uid}";
-  in {
-    imports = ["${inputs.t3os-nix}/modules/screens.nix"];
-
-    # The rest of t3os-nix would take over the firewall, updates and T3 Code,
-    # so only its screen module is imported, with the options that one reads.
-    options.t3os = {
-      enable = mkOption {
-        type = bool;
-        default = true;
-        description = "Whether to run the agent screens.";
-      };
-      user = mkOption {
-        type = str;
-        default = username;
-        description = "User whose agents get screens.";
-      };
-      packages = mkOption {
-        type = attrsOf package;
-        default.runtime = pkgs.callPackage "${inputs.t3os-nix}/nix/runtime.nix" {src = inputs.t3os;};
-        description = "Packages the screen module reads.";
-      };
+    shellHook = "agent-screens/shell-hook.sh";
+    # Sessions keep this path, so it has to outlive a system generation.
+    mcpServer = "/run/current-system/sw/bin/agent-screens-mcp";
+    userUnit = {
+      wantedBy = ["default.target"];
+      unitConfig.ConditionUser = username;
     };
-
-    config = {
-      environment = {
-        systemPackages = [
-          pkgs.imagemagick
-          (hiPrio (pkgs.python3.withPackages (python: [python.pillow python.pyatspi python.pygobject3])))
-        ];
-        etc."claude-code/managed-settings.d/agent-screens.json".source = (pkgs.formats.json {}).generate "agent-screens.json" {
-          env.T3OS_AGENT = "claude";
-          hooks.SessionStart = [
-            {
-              hooks = [
-                {
-                  type = "command";
-                  command = ''echo '. ${shellHook}' >> "$CLAUDE_ENV_FILE"'';
-                }
-              ];
-            }
-          ];
+  in {
+    environment = {
+      systemPackages = [agent-screens];
+      etc = {
+        ${shellHook}.source = "${agent-screens}/share/agent-screens/shell-hook.sh";
+        "claude-code/managed-settings.d/agent-screens.json".source = (pkgs.formats.json {}).generate "agent-screens.json" {
+          hooks.SessionStart = singleton {
+            hooks = singleton {
+              type = "command";
+              command = ''[ -z "$CLAUDE_ENV_FILE" ] || echo '. /etc/${shellHook}' >> "$CLAUDE_ENV_FILE"'';
+            };
+          };
         };
       };
-
-      # The screens are user services, but T3 Code is a system service and has
-      # no user session of its own to reach them through.
-      users.users.${username}.linger = true;
-      programs.t3code.service.environment.XDG_RUNTIME_DIR = runtimeDir;
-      systemd.user.services.t3os-setup.environment = {inherit CLAUDE_CONFIG_DIR;};
-      services.tailscale.extraSetFlags = ["--operator=${username}"];
     };
-  };
+
+    fonts.enableDefaultPackages = true;
+
+    # The daemon has to run without anyone logged in.
+    users.users.${username}.linger = true;
+
+    systemd = {
+      tmpfiles.rules = [
+        "d /run/agent-screens 0700 ${username} - -"
+        "d /tmp/.X11-unix 1777 root root -"
+      ];
+      user = {
+        services = {
+          agent-screens-setup =
+            userUnit
+            // {
+              description = "Create the VNC password and register the desktop MCP server";
+              environment = {inherit CLAUDE_CONFIG_DIR;};
+              path = [pkgs.claude-code pkgs.jq pkgs.openssl];
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                UMask = "0077";
+              };
+              script = ''
+                conf=$HOME/.config/agent-screens
+                mkdir -p "$conf"
+                if [ ! -s "$conf/vncpasswd" ]; then
+                  openssl rand -base64 6 > "$conf/vnc-password"
+                  ${getExe' pkgs.tigervnc "vncpasswd"} -f < "$conf/vnc-password" > "$conf/vncpasswd.new"
+                  mv "$conf/vncpasswd.new" "$conf/vncpasswd"
+                fi
+
+                # Managed settings can't add a server without hiding the user's own.
+                current=$(jq -r '.mcpServers.desktop.command' "$CLAUDE_CONFIG_DIR/.claude.json" 2>/dev/null || true)
+                if [ "$current" != ${mcpServer} ]; then
+                  claude mcp remove --scope user desktop >/dev/null 2>&1 || true
+                  claude mcp add --scope user desktop -- ${mcpServer}
+                fi
+              '';
+            };
+          agent-screens =
+            userUnit
+            // {
+              description = "Private screens for agent sessions";
+              after = ["agent-screens-setup.service"];
+              wants = ["agent-screens-setup.service"];
+              # A restart closes every open screen.
+              restartIfChanged = false;
+              environment.AGENT_SCREENS_ADDRESS = mkTsIp hostname;
+              serviceConfig = {
+                ExecStart = "${getExe agent-screens} daemon";
+                Restart = "on-failure";
+                RestartSec = 10;
+              };
+            };
+        };
+        # Applies to every agent-screen-<n>.slice.
+        slices."agent-screen-" = {
+          overrideStrategy = "asDropin";
+          sliceConfig = {
+            MemoryMax = "6G";
+            MemorySwapMax = "1G";
+          };
+        };
+      };
+    };
+  });
 }
