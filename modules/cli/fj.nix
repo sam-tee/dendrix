@@ -13,22 +13,9 @@
         if pkgs.stdenv.hostPlatform.isDarwin
         then "${homeDir}/Library/Application Support/forgejo-cli.forgejo-cli/keys.json"
         else "${config.xdg.dirs.dataDir}/forgejo-cli/keys.json";
-      fjPkg = pkgs.forgejo-cli.overrideAttrs (old: {
-        postFixup =
-          (old.postFixup or "")
-          + ''
-            for f in \
-              "$out/share/zsh/site-functions/_fj" \
-              "$out/share/bash-completion/completions/fj.bash" \
-              "$out/share/fish/vendor_completions.d/fj.fish"
-            do
-              [ -f "$f" ] && sed -i '1{/^Could not find keys file\./d}' "$f"
-            done
-          '';
-      });
     in {
       environment = {
-        systemPackages = [fjPkg];
+        systemPackages = [pkgs.forgejo-cli];
         variables.FJ_FALLBACK_HOST = "https://${forgejoFqdn}";
       };
       sops.secrets."fj-token".owner = username;
