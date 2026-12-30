@@ -16,8 +16,8 @@ in {
       atuin = mkService "oracle" 8888 "atuin";
       backup = mkService "duet" 0 "";
       bazarr = mkService "u410" 6767 "bazarr";
+      bookshelf = mkPublicService "oracle" 8083 "books";
       caddy = mkService "oracle" 0 "";
-      calibre-web = mkPublicService "oracle" 8083 "books";
       cliproxyapi = mkService "u410" 8037 "ai";
       cliproxy-usage-ntfy = mkService "u410" 0 "";
       copyparty = mkService "u410" 3210 "files";

@@ -1,5 +1,9 @@
 {
   inputs = {
+    bookshelf = {
+      url = "git+https://git.samtee.uk/Cuppa/bookshelf.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     cliproxy-usage-ntfy = {
       url = "git+https://git.samtee.uk/Cuppa/cliproxy-usage-ntfy.git";
       inputs.nixpkgs.follows = "nixpkgs";

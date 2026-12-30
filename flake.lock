@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "bookshelf": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798660857,
+        "narHash": "sha256-0U4lCdx8zEdlgtY79uzhIF29yDfGFDDXvvAbLH+lQy4=",
+        "ref": "refs/heads/main",
+        "rev": "27353dc5c225720694f11aeab047d374e6171559",
+        "revCount": 12,
+        "type": "git",
+        "url": "https://git.samtee.uk/Cuppa/bookshelf.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.samtee.uk/Cuppa/bookshelf.git"
+      }
+    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -466,6 +486,7 @@
     },
     "root": {
       "inputs": {
+        "bookshelf": "bookshelf",
         "cliproxy-usage-ntfy": "cliproxy-usage-ntfy",
         "comin": "comin",
         "disko": "disko",

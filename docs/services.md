@@ -16,8 +16,8 @@ Zones (from `flake.domains`); Caddy aborts non-tailnet requests for `private` na
 |         atuin         |  oracle   |  8888   |    atuin     |    private     |
 |        backup         |   duet    |    -    |      -       |    private     |
 |        bazarr         |   u410    |  6767   |    bazarr    |    private     |
+|       bookshelf       |  oracle   |  8083   |    books     |     public     |
 |         caddy         |  oracle   |    -    |      -       |    private     |
-|      calibre-web      |  oracle   |  8083   |    books     |     public     |
 |  cliproxy-usage-ntfy  |   u410    |    -    |      -       |    private     |
 |      cliproxyapi      |   u410    |  8037   |      ai      |    private     |
 |       copyparty       |   u410    |  3210   |    files     |    private     |
