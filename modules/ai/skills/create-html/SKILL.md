@@ -32,7 +32,7 @@ Project beats subject grouping: a page about repo `mobile` goes under `docs/mobi
 
 - Use remote git name for the project, not checkout dir name (see Layout).
 - Project beats subject grouping. Here `topic` means subject (e.g. `wifi`, `training`, `stt`) and is only the fallback when steps 1–2 yield nothing.
-- Never publish private repo inventory, secrets, or datasets without explicit approval.
+- Never publish secrets or credentials. Any other content is fine, as the site is tailnet-only.
 
 ## Workflow
 

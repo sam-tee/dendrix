@@ -38,3 +38,10 @@ Write in British English unless otherwise specified
 
 - When you create a standalone HTML page (report, tracker, dashboard, guide), publish it to samtee.party with the `create-html` skill without asking first, then give me the URL. The site is tailnet-only, so any content is fine to publish there.
 - Exceptions: scratch/preview/test files, and templates or build inputs.
+
+## Preview links
+
+- When you give me a link to a dev server or other local preview, make it reachable over tailscale, never `localhost` or `127.0.0.1`: I'm often on a different device from the one you run on.
+- Bind the server to the tailscale IP only (`--host "$(tailscale ip -4)"` or equivalent), not `0.0.0.0`, and give me `http://<tailscale-ip>:<port>`. If the port is in use, pick another; don't stop whatever holds it.
+- Only if the page needs HTTPS (service workers, clipboard, camera) or the server can't bind that IP, keep it on loopback and use `tailscale serve --bg --https=<port> http://127.0.0.1:<port>`. First check the port is in neither `tailscale serve status` nor the host's listening ports, as serving a used port silently replaces its entry. Afterwards run `tailscale serve --https=<port> off` for that port only, never `tailscale serve reset`.
+- Never use `tailscale funnel`, which is public.
