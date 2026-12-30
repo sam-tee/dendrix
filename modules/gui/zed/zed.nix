@@ -57,6 +57,7 @@ in {
         cli_default_open_behavior = "new_window";
         diagnostics.inline.enabled = true;
         edit_predictions.mode = "subtle";
+        git.diff_base = "default_branch";
         gutter = {
           bookmarks = false;
           breakpoints = false;
