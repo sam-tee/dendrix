@@ -1,6 +1,12 @@
 _: {
-  flake.modules.darwin.xcode = _: {
+  flake.modules.darwin.xcode = {config, ...}: {
     homebrew.masApps."Xcode" = 497799835;
+    launchd.user.agents.xdg-config-env = {
+      script = ''
+        /bin/launchctl setenv XDG_CONFIG_HOME "${config.xdg.dirs.configDir}"
+      '';
+      serviceConfig.RunAtLoad = true;
+    };
     system.activationScripts.postActivation.text = ''
       xcode=/Applications/Xcode.app
       if [ -d "$xcode" ]; then

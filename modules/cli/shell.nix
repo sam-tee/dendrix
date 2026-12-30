@@ -51,6 +51,8 @@ in {
           NPM_CONFIG_CACHE = "${cacheDir}/npm";
           NPM_CONFIG_PREFIX = "${dataDir}/npm";
           NODE_REPL_HISTORY = "${stateDir}/node_repl_history";
+          GOPATH = "${dataDir}/go";
+          GOMODCACHE = "${cacheDir}/go/mod";
           MANPAGER = "delta -pman";
           DELTA_PAGER = "less --raw-control-chars";
           FZF_DEFAULT_OPTS = fzfTheme;
