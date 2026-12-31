@@ -64,6 +64,7 @@ in {
             ${claudeFile}.source = json.generate "claude-managed-settings.json" {
               env = {
                 ANTHROPIC_BASE_URL = baseURL;
+                CLAUDE_CODE_DISABLE_ADVISOR_TOOL = "1";
                 DISABLE_AUTOUPDATER = "1";
               };
               promptCacheTtl = "1h";
