@@ -12,7 +12,10 @@
         useACMEHost = domains.${svc.zone};
         extraConfig = ''
           encode zstd gzip
-          reverse_proxy ${svc.upstream}
+          reverse_proxy ${svc.upstream} {
+            header_up X-Forwarded-For {client_ip}
+            header_up X-Real-IP {client_ip}
+          }
         '';
       };
     caddyHosts =

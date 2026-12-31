@@ -18,7 +18,7 @@
       listenAddress = machineIP;
       settings = {
         BASE_URL = "https://${fqdn}";
-        FORWARDED_ALLOW_IPS = caddyIP;
+        HOST_IP = caddyIP;
         SMTP_HOST = host;
         SMTP_PORT = 587;
         SMTP_FROM_NAME = "Mealie";

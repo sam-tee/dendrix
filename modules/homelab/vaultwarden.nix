@@ -1,6 +1,6 @@
 {self, ...}: {
   flake.modules.nixos.vaultwarden = {config, ...}: let
-    inherit (config.homelab) email dataDir machineIP;
+    inherit (config.homelab) caddyIP email dataDir machineIP;
     inherit (email) from host user;
     inherit (self.services.vaultwarden) fqdn port;
   in {
@@ -20,6 +20,7 @@
         SIGNUPS_ALLOWED = false;
         INVITATIONS_ALLOWED = true;
         IP_HEADER = "X-Forwarded-For";
+        IP_HEADER_TRUSTED_PROXIES = caddyIP;
         ROCKET_ADDRESS = machineIP;
         ROCKET_PORT = port;
         SMTP_HOST = host;

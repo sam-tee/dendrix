@@ -1,6 +1,6 @@
 {self, ...}: {
   flake.modules.nixos.navidrome = {config, ...}: let
-    inherit (config.homelab) caddyIP group user dataDir machineIP;
+    inherit (config.homelab) group user dataDir machineIP;
   in {
     services.navidrome = {
       enable = true;
@@ -10,8 +10,6 @@
         Address = machineIP;
         MusicFolder = "${dataDir}/media/music";
         DataFolder = "${dataDir}/navidrome";
-        ReverseProxyUserHeader = "X-Forwarded-User";
-        ReverseProxyWhitelist = "${caddyIP}/32,127.0.0.1/32,::1/128";
       };
     };
     systemd.services.navidrome.waitForTailscaleIP = true;

@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798671174,
-        "narHash": "sha256-XR1SWEnM8wx7Si0ECbMYC7M3J5hPxhgtVlG18mC4aXo=",
+        "lastModified": 1798704564,
+        "narHash": "sha256-UrBj2T9uBJzA1BVSHgGk41PMzyKBWZjzRogbyvM9xZQ=",
         "ref": "refs/heads/main",
-        "rev": "ce1676e720d418da1ddfda6372a07d06f01cf2cf",
-        "revCount": 14,
+        "rev": "70450198db8e2e005efb91f15b7d2577d7d299d7",
+        "revCount": 15,
         "type": "git",
         "url": "https://git.samtee.uk/Cuppa/bookshelf.git"
       },

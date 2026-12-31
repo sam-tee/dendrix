@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.jellyfin = {config, ...}: let
-    inherit (config.homelab) caddyIP group user dataDir;
+    inherit (config.homelab) group user dataDir;
   in {
     users.users.${user}.extraGroups = ["video" "render"];
     services.jellyfin = {
@@ -9,6 +9,5 @@
       dataDir = "${dataDir}/jellyfin";
       cacheDir = "${dataDir}/jellyfin/cache";
     };
-    systemd.services.jellyfin.environment.KNOWN_PROXIES = caddyIP;
   };
 }

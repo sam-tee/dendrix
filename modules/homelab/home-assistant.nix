@@ -15,7 +15,7 @@
           server_host = machineIP;
           inherit port;
           use_x_forwarded_for = true;
-          trusted_proxies = [machineIP caddyIP];
+          trusted_proxies = [caddyIP];
         };
         homeassistant = {
           name = "Home";

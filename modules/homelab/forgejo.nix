@@ -75,7 +75,7 @@
           REGISTER_EMAIL_CONFIRM = true;
           DEFAULT_KEEP_EMAIL_PRIVATE = true;
         };
-        security.REVERSE_PROXY_TRUSTED_PROXIES = "${caddyIP}/32,127.0.0.1/32,::1/128";
+        security.REVERSE_PROXY_TRUSTED_PROXIES = "${caddyIP}/32";
       };
     };
     homelab.backup.forgejo = {
