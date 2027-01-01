@@ -1,34 +1,34 @@
 {
-  "version": "0.1.19-nightly.20261230.7045",
+  "version": "0.1.19-nightly.20261231.7098",
   "assets": {
     "x86_64-linux": {
       "cli": {
-        "name": "t3-0.1.19-nightly.20261230.7045-linux-x64.tar.gz",
-        "hash": "sha256-DVOqNe7AEj278Khz9MamoHd5UfeUSn/i8BcRc/ed/zE="
+        "name": "t3-0.1.19-nightly.20261231.7098-linux-x64.tar.gz",
+        "hash": "sha256-ilqHKBOIvjtFOGXWPedVdwtnnuxp1GOvwOgmZEksgZ4="
       },
       "desktop": {
         "name": "T3-Code-Nightly-x86_64.AppImage",
-        "hash": "sha512-dleRpLpE40ABmnXW7FvpdYeyj7V5YEEmKDaCSwd4iC632OIQ/WJMEjq/F7p3QEqJ4vt6vDvsTGzB6QHd4BP4tw=="
+        "hash": "sha512-DKbh2S35JqHL8FwZM7qXOvq5ez/YCi1QcCllsgJW0EeEsFv0ZWrzADMwM9278oMbfpPv+QZrmzSFAjKrDb+v9A=="
       }
     },
     "aarch64-linux": {
       "cli": {
-        "name": "t3-0.1.19-nightly.20261230.7045-linux-arm64.tar.gz",
-        "hash": "sha256-Z/uMOHwU/g9L1P18U8aD1sTKRKOBxJCaQsM2cGXOmnU="
+        "name": "t3-0.1.19-nightly.20261231.7098-linux-arm64.tar.gz",
+        "hash": "sha256-C/+zuskehKFV7P9oLesMvM6o+Iv5ZKP6XHsHmJkEiNk="
       },
       "desktop": {
         "name": "T3-Code-Nightly-arm64.AppImage",
-        "hash": "sha512-Gacb9Qn2ZhYUWmoCgYfT/1sNsFpFCBXdjGKq/8QK7isvzBBNDnybWhC0lgHXbQ3O2tC31ub27XB4YRr6k2J5nA=="
+        "hash": "sha512-cbw39xP056o+e2DD/tUvMi18dqfLU8xzL1zW20pADFU22Nst1GM152tai6pnYE/Rrjn5nEmoi8XGbMwYCiJvVw=="
       }
     },
     "aarch64-darwin": {
       "cli": {
-        "name": "t3-0.1.19-nightly.20261230.7045-darwin-arm64.tar.gz",
-        "hash": "sha256-yPWRuk/gX8VwH05RvB4lvKZPJOLimnCRhIV1yO8KjVE="
+        "name": "t3-0.1.19-nightly.20261231.7098-darwin-arm64.tar.gz",
+        "hash": "sha256-TkKgvtRlkm/AJezZISsAwqqFJWStyuEo3gzBAto9B0Y="
       },
       "desktop": {
-        "name": "T3-Code-0.1.19-nightly.20261230.7045-arm64.zip",
-        "hash": "sha512-eZWa+N9lj6ovGWmKcpEnFQRVqgaNyar2NV55bFu4HY2vrVC9I+/KkNXBDEtROGwabzV0UxOdilMaUFw2uSPV9w=="
+        "name": "T3-Code-0.1.19-nightly.20261231.7098-arm64.zip",
+        "hash": "sha512-wwKg00OPpYywGaXm1TQEZMbKywAha467IcRXpKHfcpaDurePyxjHGyKXjM457I/orJ2TZxe48S+7/dfhunjsUw=="
       }
     }
   }
